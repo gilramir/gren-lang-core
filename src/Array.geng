@@ -101,8 +101,12 @@ starting at 5.
 It costs O(n), calling the function n times, and on JavaScript and natively
 allocates the array once (geng-lang `m4-puritty.md` D905).
 
+`offset + index` wraps as `Int` does, so `fn` is promised that its index is
+from `offset` up to `offset + n` only when the last, `offset + n - 1`, is
+an `Int`, which it is whenever `offset` is 0.
+
 -}
-initialize : (n : Int) -> (offset : Int) -> ((i : Int where offset <= i && i < offset + n) -> a) -> (r : Array a where (n < 1 && Array.length r == 0) || (1 <= n && Array.length r == n))
+initialize : (n : Int) -> (offset : Int) -> ((i : Int where 2147483647 - n < offset - 1 || (offset <= i && i < offset + n)) -> a) -> (r : Array a where (n < 1 && Array.length r == 0) || (1 <= n && Array.length r == n))
 initialize len offset fn =
     -- A count below one is the empty array, not a crash: the kernel's
     -- `new Array(size)` threw `RangeError: Invalid array length` for a

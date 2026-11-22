@@ -94,7 +94,8 @@ appendSlice : (taken t : Transient a) -> (s : Transient a) -> (from : Int where 
 
 
 {-| `f first` to `f (first + n - 1)` pushed, in that order, the sum wrapping as
-`Int` does.
+`Int` does: the callback is promised its index is within the ends only when
+the last is an `Int` (geng-lang review-2026-11-21 R12).
 -}
 @prim("tr_generate")
-generate : (taken t : Transient a) -> (offset : Int) -> (n : Int where 0 <= n) -> ((i : Int where offset <= i && i < offset + n) -> a) -> (r : Transient a where Array.Transient.length r == Array.Transient.length t + n)
+generate : (taken t : Transient a) -> (offset : Int) -> (n : Int where 0 <= n) -> ((i : Int where 2147483647 - n < offset - 1 || (offset <= i && i < offset + n)) -> a) -> (r : Transient a where Array.Transient.length r == Array.Transient.length t + n)
