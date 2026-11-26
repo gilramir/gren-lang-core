@@ -2804,37 +2804,27 @@ lt a b =
             False
 
 
-{-| -}
+{-| `b < a`. Every `compare` is antisymmetric, `compare a b` is `GT` exactly
+when `compare b a` is `LT` (NaN included: it sorts after every other value,
+A2), so `>`, `<=` and `>=` are `<` with the operands flipped or negated. At
+`Int` that is one test where `GT`'s was two, `a < b` and then `b < a`
+(review-2026-11-21 §6).
+-}
 gt : Ord a => a -> a -> Bool
 gt a b =
-    when compare a b is
-        GT ->
-            True
-
-        _ ->
-            False
+    lt b a
 
 
-{-| -}
+{-| `not (b < a)`, as `gt` says. -}
 le : Ord a => a -> a -> Bool
 le a b =
-    when compare a b is
-        GT ->
-            False
-
-        _ ->
-            True
+    not (lt b a)
 
 
-{-| -}
+{-| `not (a < b)`. -}
 ge : Ord a => a -> a -> Bool
 ge a b =
-    when compare a b is
-        LT ->
-            False
-
-        _ ->
-            True
+    not (lt a b)
 
 
 {-| Find the smaller of two values.
