@@ -1054,23 +1054,35 @@ dropFirst n array =
     slice n (length array) array
 
 
-{-| Remove the last `n` elements of the array.
+{-| Remove the last `n` elements of the array, all of them when `n` is more
+than its length.
 
     dropLast 1 [ 1, 2, 3 ] == [ 1, 2 ]
+
+    dropLast 5 [ 1, 2, 3 ] == []
 
 It costs what [`slice`](#slice) costs, and a loop of `dropLast 1` is linear on
 every target.
 
 -}
-dropLast : (n : Int) -> (array : Array a) -> (r : Array a where Array.length r <= Array.length array && (n < 0 || Array.length array < n || Array.length r == Array.length array - n))
+dropLast : (n : Int) -> (array : Array a) -> (r : Array a where Array.length r <= Array.length array && (n < 0 || Array.length array < n || Array.length r == Array.length array - n) && (n <= Array.length array || Array.length r == 0))
 dropLast n array =
+    let
+        len =
+            length array
+    in
     if lt n 0 then
         -- the whole array, as `slice` gives for an end past it, without
         -- `length array - n`, which wraps for a long one
         array
 
+    else if lt len n then
+        -- none: `len - n` is negative, and `slice` would read it from the
+        -- end (Dnene77, docs/upstream/core-takelast-past-length.md)
+        []
+
     else
-        slice 0 (length array - n) array
+        slice 0 (len - n) array
 
 
 {-| Take the first `n` elements from the array: at most `n` of them, as its
@@ -1086,14 +1098,17 @@ takeFirst n array =
     slice 0 n array
 
 
-{-| Take the last `n` elements from the array.
+{-| Take the last `n` elements from the array, all of them when `n` is more
+than its length.
 
     takeLast 2 [ 1, 2, 3 ] == [ 2, 3 ]
+
+    takeLast 5 [ 1, 2, 3 ] == [ 1, 2, 3 ]
 
 It costs what [`slice`](#slice) costs.
 
 -}
-takeLast : (n : Int) -> (array : Array a) -> (r : Array a where Array.length r <= Array.length array && (n < 0 || Array.length array < n || Array.length r == n))
+takeLast : (n : Int) -> (array : Array a) -> (r : Array a where Array.length r <= Array.length array && (n < 0 || Array.length array < n || Array.length r == n) && (n <= Array.length array || Array.length r == Array.length array))
 takeLast n array =
     let
         len =
@@ -1103,6 +1118,11 @@ takeLast n array =
         -- none, as `slice` gives for a start past the end, without
         -- `len - n`, which wraps for a long array
         []
+
+    else if lt len n then
+        -- all of it: `len - n` is negative, and `slice` would read it from
+        -- the end (Dnene77, docs/upstream/core-takelast-past-length.md)
+        array
 
     else
         slice (len - n) len array
