@@ -1040,18 +1040,26 @@ slice from to array =
         primSlice array start end
 
 
-{-| Remove the first `n` elements of the array.
+{-| Remove the first `n` elements of the array, all of them when `n` is more
+than its length, and none when it is 0 or less.
 
     dropFirst 5 [ 1 ] == []
     dropFirst 1 [ 1, 2, 3 ] == [ 2, 3 ]
+    dropFirst -1 [ 1, 2, 3 ] == [ 1, 2, 3 ]
 
 It costs what [`slice`](#slice) costs, and a loop of `dropFirst 1` is linear on
 every target.
 
 -}
-dropFirst : (n : Int) -> (array : Array a) -> (r : Array a where Array.length r <= Array.length array && (n < 0 || Array.length array < n || Array.length r == Array.length array - n))
+dropFirst : (n : Int) -> (array : Array a) -> (r : Array a where Array.length r <= Array.length array && (n < 0 || Array.length array < n || Array.length r == Array.length array - n) && (0 <= n || Array.length r == Array.length array))
 dropFirst n array =
-    slice n (length array) array
+    if lt n 1 then
+        -- none, as `String.dropFirst` and `dropLast` drop: `slice` would
+        -- read a negative start from the end (Dnene78)
+        array
+
+    else
+        slice n (length array) array
 
 
 {-| Remove the last `n` elements of the array, all of them when `n` is more
@@ -1086,16 +1094,24 @@ dropLast n array =
 
 
 {-| Take the first `n` elements from the array: at most `n` of them, as its
-result refinement says.
+result refinement says, all of them when `n` is more than its length, and none
+when it is 0 or less.
 
     takeFirst 2 [ 1, 2, 3 ] == [ 1, 2 ]
+    takeFirst -1 [ 1, 2, 3 ] == []
 
 It costs what [`slice`](#slice) costs.
 
 -}
-takeFirst : (n : Int) -> (array : Array a) -> (r : Array a where Array.length r <= Array.length array && (n < 0 || Array.length r <= n))
+takeFirst : (n : Int) -> (array : Array a) -> (r : Array a where Array.length r <= Array.length array && (n < 0 || Array.length r <= n) && (n < 0 || Array.length array < n || Array.length r == n) && (0 <= n || Array.length r == 0))
 takeFirst n array =
-    slice 0 n array
+    if lt n 1 then
+        -- none, as `String.takeFirst` and `takeLast` take: `slice` would
+        -- read a negative end from the end (Dnene78)
+        []
+
+    else
+        slice 0 n array
 
 
 {-| Take the last `n` elements from the array, all of them when `n` is more
