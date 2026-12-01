@@ -14,8 +14,39 @@ function monotonic(build, succeed, fail) {
   succeed(build(BigInt(Math.floor(performance.now()))));
 }
 
+// The offset now and the zone's eras, as `Time.fromHost` reads them (geng-lang
+// `docs/time-zones.md` TZ4): `Date` knows the zone's rules but has no way to
+// list them, so the offset is asked for each week from 1900 to 2100, and where
+// it changes the change is found by halving to the minute. A change and its
+// undoing within a week, which no zone has had since 1970, would be missed.
 function here(build, succeed, fail) {
-  succeed(build(-new Date().getTimezoneOffset()));
+  var minute = 60000;
+  var week = 7 * 24 * 60 * minute;
+  // To the second and then floored to the minute, as `Time.fromTzif` does:
+  // `getTimezoneOffset` truncates local mean time's seconds the other way.
+  var offsetAt = function (ms) {
+    var d = new Date(ms);
+    var wall = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds());
+    return Math.floor((wall - ms) / minute);
+  };
+  var start = Date.UTC(1900, 0, 1);
+  var end = Date.UTC(2101, 0, 1);
+  var before = offsetAt(start);
+  var lines = [String(offsetAt(Date.now())), "base " + before];
+  for (var t = start + week; t <= end; t += week) {
+    var offset = offsetAt(t);
+    if (offset === before) continue;
+    var lo = t - week;
+    var hi = t;
+    while (hi - lo > minute) {
+      var mid = lo + Math.floor((hi - lo) / (2 * minute)) * minute;
+      if (offsetAt(mid) === before) lo = mid;
+      else hi = mid;
+    }
+    lines.push("era " + hi / minute + " " + offset);
+    before = offset;
+  }
+  succeed(build(new TextEncoder().encode(lines.join("\n"))));
 }
 
 // The fallback's sign is the opposite of `here`'s. That is the kernel's, and
