@@ -1679,7 +1679,7 @@ front), so walking along a string by `popFirst` costs O(n) in all on every
 target.
 
 -}
-popFirst : String -> Maybe { first : Char, rest : String }
+popFirst : (string : String) -> (r : Maybe { first : Char, rest : String } where Maybe.isJust r == (String.count string > 0))
 popFirst string =
     let
         end =
@@ -1706,7 +1706,7 @@ front), so walking back along a string by `popLast` costs O(n) in all on every
 target.
 
 -}
-popLast : String -> Maybe { last : Char, rest : String }
+popLast : (string : String) -> (r : Maybe { last : Char, rest : String } where Maybe.isJust r == (String.count string > 0))
 popLast string =
     let
         end =
@@ -2024,8 +2024,14 @@ primEq : String -> String -> Bool
 primCmp : String -> String -> Int
 
 
+{-| The offset just past the last character: never negative, and 0 exactly
+for the empty string, on every target (JavaScript's UTF-16 units, the BEAM's
+and native's bytes). Trusted, as a primitive's refinements are (D847); it is
+what `popFirst` and `popLast` prove their promise from (geng-lang
+`stdlib-refinements.md` §SR7).
+-}
 @prim("str_end")
-primEnd : String -> Int
+primEnd : (s : String) -> (r : Int where 0 <= r && 0 <= String.count s && (r == 0) == (String.count s == 0))
 
 
 @prim("str_slice")

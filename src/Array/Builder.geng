@@ -355,8 +355,12 @@ take the element out, leaving a placeholder, write it, and `set` it back.
 
 It costs a [`get`](#get) and a [`set`](#set).
 
+For an index of 0 or more it promises, as `get` does, that `old` is a `Just`
+exactly when the index is inside the builder (geng-lang
+`stdlib-refinements.md` §SR7).
+
 -}
-swap : Int -> a -> (taken builder : Builder a) -> (r : { old : Maybe a, builder : Builder a } where Array.Builder.length r.builder == Array.Builder.length builder)
+swap : (index : Int) -> a -> (taken builder : Builder a) -> (r : { old : Maybe a, builder : Builder a } where Array.Builder.length r.builder == Array.Builder.length builder && (index < 0 || Maybe.isJust r.old == (index < Array.Builder.length builder)))
 swap index value builder =
     let
         at =

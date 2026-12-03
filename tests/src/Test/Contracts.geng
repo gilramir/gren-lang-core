@@ -219,4 +219,26 @@ strings =
             && indexHolds s (String.firstIndexOfFrom 3 "" s)
             && indexHolds "" (String.lastIndexOf "" "")
         )
+    , holds "primEnd (popFirst, popLast) is 0 only for the empty string: nothing, each width of character, and a string built by appends"
+        (Array.all popsExactlyWhenNotEmpty
+            [ ""
+            , "a"
+            , "\u{0000}"
+            , "\u{00E9}"
+            , "\u{FFFF}"
+            , "\u{1F600}"
+            , String.append "" ""
+            , String.append "" "\u{1F600}"
+            , String.append (String.append "a" "") "b"
+            ]
+        )
     ]
+
+
+popsExactlyWhenNotEmpty : String -> Bool
+popsExactlyWhenNotEmpty s =
+    let
+        notEmpty =
+            String.count s > 0
+    in
+    Maybe.isJust (String.popFirst s) == notEmpty && Maybe.isJust (String.popLast s) == notEmpty
