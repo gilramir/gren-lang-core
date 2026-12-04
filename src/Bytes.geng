@@ -44,7 +44,7 @@ byte. Each cost is per call, n being the length in bytes.
 @docs Endianness, getHostEndianness
 
 ## Strings
-@docs fromString, fromCodePoints, toString, toStringLossy, toStringLossyChecked, toHexString, toHexStringChecked, toHexStringProven
+@docs fromString, fromCodePoints, fromUInt8s, toString, toStringLossy, toStringLossyChecked, toHexString, toHexStringChecked, toHexStringProven
 
 ## Combine
 @docs flatten, flattenChecked
@@ -120,6 +120,9 @@ type Bytes = Bytes
 -- message `geng protobuf` generates (`m1b-protobuf.md` §Q13).
 
 
+{-| Equal when the two hold the same bytes in the same order, whether or not
+they share storage.
+-}
 instance Eq Bytes where
     eq =
         primEq
@@ -130,6 +133,7 @@ instance Eq Bytes where
 -- an `Array Int` is decimal, and one rendering of a byte is less to remember.
 
 
+{-| `Bytes [106, 97, 122, 122]`: the bytes in order, as decimal numbers. -}
 instance Inspect Bytes where
     inspect bytes =
         Inspect.ctor "Bytes" [ inspect (toArray bytes) ]

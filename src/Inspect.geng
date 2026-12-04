@@ -288,6 +288,7 @@ hasTopLevelSpace depth quote chars =
 -- which leaves the digits.
 
 
+{-| The number in decimal, bare: `42`, `-7`. -}
 instance Inspect Int where
     inspect n =
         String.fromInt n
@@ -308,6 +309,9 @@ instance Inspect Int64 where
         Just "Int64"
 
 
+{-| The number in decimal, annotated with its type: `(42 : UInt32)`, which reads
+back as the same value at the same width.
+-}
 instance Inspect UInt32 where
     inspect n =
         annotated "UInt32" (String.fromUInt32 n)
@@ -316,6 +320,9 @@ instance Inspect UInt32 where
         Just "UInt32"
 
 
+{-| The number in decimal, annotated with its type: `(42 : UInt64)`, which reads
+back as the same value at the same width.
+-}
 instance Inspect UInt64 where
     inspect n =
         annotated "UInt64" (String.fromUInt64 n)
@@ -324,6 +331,9 @@ instance Inspect UInt64 where
         Just "UInt64"
 
 
+{-| The number in decimal, annotated with its type: `(42 : BigInt)`, which reads
+back as the same value at the same width.
+-}
 instance Inspect BigInt where
     inspect n =
         annotated "BigInt" (BigInt.toString n)
@@ -351,6 +361,9 @@ instance Inspect BigInt.Error where
 -- D342's four, through `Int`: every narrow value is one.
 
 
+{-| The number in decimal, annotated with its type: `(42 : Int8)`, which reads
+back as the same value at the same width.
+-}
 instance Inspect Int8 where
     inspect n =
         annotated "Int8" (String.fromInt (Int8.toInt n))
@@ -359,6 +372,9 @@ instance Inspect Int8 where
         Just "Int8"
 
 
+{-| The number in decimal, annotated with its type: `(42 : UInt8)`, which reads
+back as the same value at the same width.
+-}
 instance Inspect UInt8 where
     inspect n =
         annotated "UInt8" (String.fromInt (UInt8.toInt n))
@@ -367,6 +383,9 @@ instance Inspect UInt8 where
         Just "UInt8"
 
 
+{-| The number in decimal, annotated with its type: `(42 : Int16)`, which reads
+back as the same value at the same width.
+-}
 instance Inspect Int16 where
     inspect n =
         annotated "Int16" (String.fromInt (Int16.toInt n))
@@ -375,6 +394,9 @@ instance Inspect Int16 where
         Just "Int16"
 
 
+{-| The number in decimal, annotated with its type: `(42 : UInt16)`, which reads
+back as the same value at the same width.
+-}
 instance Inspect UInt16 where
     inspect n =
         annotated "UInt16" (String.fromInt (UInt16.toInt n))
@@ -490,6 +512,7 @@ isNegativeZero32 f =
     f == 0.0 && 1.0 / f < 0.0
 
 
+{-| `True` or `False`. -}
 instance Inspect Bool where
     inspect b =
         if b then
@@ -502,6 +525,9 @@ instance Inspect Bool where
         Nothing
 
 
+{-| The character in single quotes, with `\\`, `\'`, `\n`, `\r`, `\t` escaped
+and any other non-printable character as `\u{XXXX}`.
+-}
 instance Inspect Char where
     inspect c =
         "'" ++ escape '\'' c ++ "'"
@@ -510,6 +536,9 @@ instance Inspect Char where
         Nothing
 
 
+{-| The text in double quotes, with `\\`, `\"`, `\n`, `\r`, `\t` escaped and
+any other non-printable character as `\u{XXXX}`.
+-}
 instance Inspect String where
     inspect s =
         "\"" ++ String.join "" (Array.map (\c -> escape '"' c) (String.toArray s)) ++ "\""
@@ -589,6 +618,7 @@ hexDigit n =
 -- in the ordinary way once it imports `Inspect`.
 
 
+{-| `LT`, `EQ` or `GT`. -}
 instance Inspect Order where
     inspect order =
         when order is
@@ -605,6 +635,8 @@ instance Inspect Order where
         Nothing
 
 
+{-| `Nothing`, or `Just` and its value, in parentheses when it needs them.
+-}
 instance Inspect a => Inspect (Maybe a) where
     inspect m =
         when m is
@@ -618,6 +650,7 @@ instance Inspect a => Inspect (Maybe a) where
         Nothing
 
 
+{-| `Ok` or `Err` and its value, in parentheses when it needs them. -}
 instance (Inspect error, Inspect value) => Inspect (Result error value) where
     inspect r =
         when r is

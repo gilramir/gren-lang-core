@@ -61,6 +61,10 @@ type Value
 -- without one.
 
 
+{-| Equal when the two are the same JSON tree: the same kinds of value, numbers
+equal as `Float`s are, and an object's members equal in the same order. The
+same members in another order are a different value.
+-}
 instance Eq Value where
     eq a b =
         equal (Compare { left = a, right = b, rest = Equal })
@@ -72,6 +76,7 @@ instance Eq Value where
 -- parenthesizes it.
 
 
+{-| The value's compact JSON text, which `Json.Decode` reads back. -}
 instance Inspect Value where
     inspect v =
         encode 0 v

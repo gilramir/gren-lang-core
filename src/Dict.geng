@@ -1356,6 +1356,10 @@ toKeyValues dict =
 -- built trees only ever asks whether two elements are the same.
 
 
+{-| Equal when the two hold the same keys with equal values, however they were
+built: two dictionaries that had the same entries inserted in different
+orders are equal.
+-}
 instance (Eq k, Eq v) => Eq (Dict k v) where
     eq a b =
         -- The sizes first, which costs the smaller one (D752).
@@ -1369,6 +1373,9 @@ instance (Eq k, Eq v) => Eq (Dict k v) where
 -- owns the type, exactly as `classes.md` §2.5 asks (`m1b-classes.md` §G43).
 
 
+{-| `Dict { "a" = 1, "b" = 2 }`: the entries in key order, each key
+rendered by its own instance.
+-}
 instance (Inspect k, Inspect v) => Inspect (Dict k v) where
     inspect dict =
         Inspect.ctor

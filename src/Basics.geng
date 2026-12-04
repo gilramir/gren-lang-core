@@ -544,6 +544,11 @@ powIntegralLoop rawDiv rawRem base exponent acc =
             )
 
 
+{-| Arithmetic on 32-bit integers, which wraps on every target:
+`2147483647 + 1 == -2147483648`. `pow` squares and multiplies, wrapping as it
+goes, so `2 ^ 32 == 0`; a negative exponent gives `0`, except at the bases
+`1` and `-1`.
+-}
 instance Num Int where
     add a b =
         addInt a b
@@ -584,6 +589,9 @@ negateFloat : Float -> Float
 intToFloat : Int -> Float
 
 
+{-| IEEE 754 double-precision arithmetic: each result is the nearest `Float`,
+and one too large is an infinity.
+-}
 instance Num Float where
     add a b =
         addFloat a b
@@ -666,6 +674,11 @@ class Integral a where
 -- flooring one.
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`.
+`-2147483648 // -1` wraps back to `-2147483648`.
+-}
 instance Integral Int where
     idiv n d =
         if eq d 0 then
@@ -766,6 +779,9 @@ isNaNFloat : Float -> Bool
 isInfiniteFloat : Float -> Bool
 
 
+{-| IEEE division: `1 / 0` is infinity and `0 / 0` is NaN. `isNaN` and
+`isInfinite` answer as IEEE says.
+-}
 instance Fractional Float where
     fdiv a b =
         divFloat a b
@@ -1619,6 +1635,10 @@ ltInt64 : Int64 -> Int64 -> Bool
 intToInt64 : Int -> Int64
 
 
+{-| Arithmetic that wraps at 64 bits, as two's complement: the largest
+`Int64` plus one is the smallest. `pow` squares and multiplies, wrapping as it
+goes; a negative exponent gives `0`, except at the bases `1` and `-1`.
+-}
 instance Num Int64 where
     add a b =
         addInt64 a b
@@ -1639,6 +1659,11 @@ instance Num Int64 where
         intToInt64 a
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`.
+The smallest `Int64` divided by `-1` wraps back to itself.
+-}
 instance Integral Int64 where
     idiv n d =
         if eq d 0 then
@@ -1742,6 +1767,10 @@ ltUInt32 : UInt32 -> UInt32 -> Bool
 intAsUInt32 : Int -> UInt32
 
 
+{-| Arithmetic that wraps at 32 bits: results are taken modulo 2^32, so
+zero minus one is the largest `UInt32`. `fromInt` wraps a negative `Int` the
+same way. `pow` squares and multiplies, wrapping as it goes.
+-}
 instance Num UInt32 where
     add a b =
         addUInt32 a b
@@ -1762,6 +1791,11 @@ instance Num UInt32 where
         intAsUInt32 a
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`. For an unsigned type
+truncating and flooring agree.
+-}
 instance Integral UInt32 where
     idiv n d =
         if eq d 0 then
@@ -1832,6 +1866,10 @@ ltUInt64 : UInt64 -> UInt64 -> Bool
 int64AsUInt64 : Int64 -> UInt64
 
 
+{-| Arithmetic that wraps at 64 bits: results are taken modulo 2^64, so
+zero minus one is the largest `UInt64`. `fromInt` wraps a negative `Int` the
+same way. `pow` squares and multiplies, wrapping as it goes.
+-}
 instance Num UInt64 where
     add a b =
         addUInt64 a b
@@ -1852,6 +1890,11 @@ instance Num UInt64 where
         int64AsUInt64 (intToInt64 a)
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`. For an unsigned type
+truncating and flooring agree.
+-}
 instance Integral UInt64 where
     idiv n d =
         if eq d 0 then
@@ -1942,6 +1985,9 @@ ltBigInt : BigInt -> BigInt -> Bool
 intToBigInt : Int -> BigInt
 
 
+{-| Exact arithmetic on integers of any size: nothing wraps. A negative exponent
+gives `0`, except at the bases `1` and `-1`.
+-}
 instance Num BigInt where
     add a b =
         addBigInt a b
@@ -1962,6 +2008,10 @@ instance Num BigInt where
         intToBigInt a
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`.
+-}
 instance Integral BigInt where
     idiv n d =
         if eqBigInt d 0 then
@@ -2035,6 +2085,10 @@ remInt8 a b =
     intToInt8 (remInt (int8ToInt a) (int8ToInt b))
 
 
+{-| Arithmetic that wraps at 8 bits, as two's complement: the largest
+`Int8` plus one is the smallest. `pow` squares and multiplies, wrapping as it
+goes; a negative exponent gives `0`, except at the bases `1` and `-1`.
+-}
 instance Num Int8 where
     add a b =
         intToInt8 (addInt (int8ToInt a) (int8ToInt b))
@@ -2055,6 +2109,11 @@ instance Num Int8 where
         intToInt8 a
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`.
+The smallest `Int8` divided by `-1` wraps back to itself.
+-}
 instance Integral Int8 where
     idiv n d =
         if eq d 0 then
@@ -2122,6 +2181,10 @@ remUInt8 a b =
     intToUInt8 (remInt (uint8ToInt a) (uint8ToInt b))
 
 
+{-| Arithmetic that wraps at 8 bits: results are taken modulo 2^8, so
+zero minus one is the largest `UInt8`. `fromInt` wraps a negative `Int` the
+same way. `pow` squares and multiplies, wrapping as it goes.
+-}
 instance Num UInt8 where
     add a b =
         intToUInt8 (addInt (uint8ToInt a) (uint8ToInt b))
@@ -2142,6 +2205,11 @@ instance Num UInt8 where
         intToUInt8 a
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`. For an unsigned type
+truncating and flooring agree.
+-}
 instance Integral UInt8 where
     idiv n d =
         if eq d 0 then
@@ -2193,6 +2261,10 @@ remInt16 a b =
     intToInt16 (remInt (int16ToInt a) (int16ToInt b))
 
 
+{-| Arithmetic that wraps at 16 bits, as two's complement: the largest
+`Int16` plus one is the smallest. `pow` squares and multiplies, wrapping as it
+goes; a negative exponent gives `0`, except at the bases `1` and `-1`.
+-}
 instance Num Int16 where
     add a b =
         intToInt16 (addInt (int16ToInt a) (int16ToInt b))
@@ -2213,6 +2285,11 @@ instance Num Int16 where
         intToInt16 a
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`.
+The smallest `Int16` divided by `-1` wraps back to itself.
+-}
 instance Integral Int16 where
     idiv n d =
         if eq d 0 then
@@ -2280,6 +2357,10 @@ remUInt16 a b =
     intToUInt16 (remInt (uint16ToInt a) (uint16ToInt b))
 
 
+{-| Arithmetic that wraps at 16 bits: results are taken modulo 2^16, so
+zero minus one is the largest `UInt16`. `fromInt` wraps a negative `Int` the
+same way. `pow` squares and multiplies, wrapping as it goes.
+-}
 instance Num UInt16 where
     add a b =
         intToUInt16 (addInt (uint16ToInt a) (uint16ToInt b))
@@ -2300,6 +2381,11 @@ instance Num UInt16 where
         intToUInt16 a
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`. For an unsigned type
+truncating and flooring agree.
+-}
 instance Integral UInt16 where
     idiv n d =
         if eq d 0 then
@@ -2390,6 +2476,9 @@ widenFloat32 : Float32 -> Float
 narrowToFloat32 : Float -> Float32
 
 
+{-| IEEE 754 single-precision arithmetic: each result is rounded to the nearest
+`Float32`, and one too large is an infinity.
+-}
 instance Num Float32 where
     add a b =
         addFloat32 a b
@@ -2410,6 +2499,8 @@ instance Num Float32 where
         narrowToFloat32 (intToFloat a)
 
 
+{-| IEEE division at single precision: `1 / 0` is infinity and `0 / 0` is NaN.
+-}
 instance Fractional Float32 where
     fdiv a b =
         divFloat32 a b
@@ -2482,6 +2573,7 @@ class Eq a where
 -- every backend but this one, so it is a Geng `if`.
 
 
+{-| Equal when the two numbers are. -}
 instance Eq Int where
     eq a b =
         eqInt a b
@@ -2495,6 +2587,10 @@ instance Eq Int where
 -- cannot use the operators it declares -- the table is built from imports.
 
 
+{-| Equal when the two numbers are, with one change to IEEE: every NaN is
+equal to every other NaN, so `==` is a true equivalence and agrees with
+`compare`. `-0.0 == 0.0`, as in IEEE.
+-}
 instance Eq Float where
     eq a b =
         or
@@ -2502,6 +2598,7 @@ instance Eq Float where
             (and (isNaN a) (isNaN b))
 
 
+{-| `True` equals `True` and `False` equals `False`. -}
 instance Eq Bool where
     eq a b =
         if a then
@@ -2514,21 +2611,25 @@ instance Eq Bool where
             True
 
 
+{-| Equal when the two numbers are. -}
 instance Eq Int64 where
     eq a b =
         eqInt64 a b
 
 
+{-| Equal when the two numbers are. -}
 instance Eq UInt32 where
     eq a b =
         eqUInt32 a b
 
 
+{-| Equal when the two numbers are. -}
 instance Eq UInt64 where
     eq a b =
         eqUInt64 a b
 
 
+{-| Equal when the two numbers are, at any size. -}
 instance Eq BigInt where
     eq a b =
         eqBigInt a b
@@ -2538,6 +2639,9 @@ instance Eq BigInt where
 -- is a relation and agrees with `compare a b == EQ`.
 
 
+{-| Equal when the two numbers are, with every NaN equal to every other NaN,
+as for `Float`.
+-}
 instance Eq Float32 where
     eq a b =
         or
@@ -2549,21 +2653,25 @@ instance Eq Float32 where
 -- equal to another exactly when its `Int` is (A12 item 2).
 
 
+{-| Equal when the two numbers are. -}
 instance Eq Int8 where
     eq a b =
         eqInt (int8ToInt a) (int8ToInt b)
 
 
+{-| Equal when the two numbers are. -}
 instance Eq UInt8 where
     eq a b =
         eqInt (uint8ToInt a) (uint8ToInt b)
 
 
+{-| Equal when the two numbers are. -}
 instance Eq Int16 where
     eq a b =
         eqInt (int16ToInt a) (int16ToInt b)
 
 
+{-| Equal when the two numbers are. -}
 instance Eq UInt16 where
     eq a b =
         eqInt (uint16ToInt a) (uint16ToInt b)
@@ -2591,6 +2699,7 @@ class Ord a where
 -- 20,000 `Int`s from 3.41 ms to 2.55.
 
 
+{-| Numeric order. -}
 instance Ord Int where
     compare a b =
         if ltInt a b then
@@ -2609,6 +2718,10 @@ instance Ord Int where
 -- intransitive one does not fail, it silently loses keys.
 
 
+{-| Numeric order, with one change to IEEE: every NaN is equal to every other
+and greater than every number, infinity included. So the order is total,
+and a `Dict` or `Set` keyed by `Float` loses nothing.
+-}
 instance Ord Float where
     compare a b =
         if isNaN a then
@@ -2643,6 +2756,7 @@ instance Ord Float where
 -- type (§G42.3).
 
 
+{-| `False < True`. -}
 instance Ord Bool where
     compare a b =
         if a then
@@ -2666,6 +2780,7 @@ instance Ord Bool where
 -- was meant to replace (§G51).
 
 
+{-| Numeric order. -}
 instance Ord Int64 where
     compare a b =
         if ltInt64 a b then
@@ -2678,6 +2793,7 @@ instance Ord Int64 where
             EQ
 
 
+{-| Numeric order, as unsigned values: zero is the least. -}
 instance Ord UInt32 where
     compare a b =
         if ltUInt32 a b then
@@ -2690,6 +2806,7 @@ instance Ord UInt32 where
             EQ
 
 
+{-| Numeric order, as unsigned values: zero is the least. -}
 instance Ord UInt64 where
     compare a b =
         if ltUInt64 a b then
@@ -2702,6 +2819,7 @@ instance Ord UInt64 where
             EQ
 
 
+{-| Numeric order, at any size. -}
 instance Ord BigInt where
     compare a b =
         if ltBigInt a b then
@@ -2718,6 +2836,7 @@ instance Ord BigInt where
 -- non-negative `Int`, so `i32_lt` is the unsigned comparison too.
 
 
+{-| Numeric order. -}
 instance Ord Int8 where
     compare a b =
         if ltInt (int8ToInt a) (int8ToInt b) then
@@ -2730,6 +2849,7 @@ instance Ord Int8 where
             EQ
 
 
+{-| Numeric order, as unsigned values: zero is the least. -}
 instance Ord UInt8 where
     compare a b =
         if ltInt (uint8ToInt a) (uint8ToInt b) then
@@ -2742,6 +2862,7 @@ instance Ord UInt8 where
             EQ
 
 
+{-| Numeric order. -}
 instance Ord Int16 where
     compare a b =
         if ltInt (int16ToInt a) (int16ToInt b) then
@@ -2754,6 +2875,7 @@ instance Ord Int16 where
             EQ
 
 
+{-| Numeric order, as unsigned values: zero is the least. -}
 instance Ord UInt16 where
     compare a b =
         if ltInt (uint16ToInt a) (uint16ToInt b) then
@@ -2771,6 +2893,9 @@ instance Ord UInt16 where
 -- intransitive one does not fail, it silently loses keys.
 
 
+{-| Numeric order, with every NaN equal to every other and greater than every
+number, as for `Float`.
+-}
 instance Ord Float32 where
     compare a b =
         if isNaNFloat32 a then

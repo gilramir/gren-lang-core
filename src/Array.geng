@@ -1294,11 +1294,17 @@ sortWith fn array =
 -- instance is handed, and the kernel cannot call one.
 
 
+{-| Equal when the two arrays have the same length and equal elements at every
+index.
+-}
 instance Eq a => Eq (Array a) where
     eq a b =
         length a == length b && eqFrom 0 a b
 
 
+{-| Lexicographic order: the first index where the elements differ decides, and
+an array that is a prefix of another is less than it.
+-}
 instance Ord a => Ord (Array a) where
     compare a b =
         compareFrom 0 a b
@@ -1308,6 +1314,7 @@ instance Ord a => Ord (Array a) where
 -- element, so there is nothing for the instance to be handed.
 
 
+{-| `a ++ b` is the elements of `a` followed by those of `b`. -}
 instance Appendable (Array a) where
     append a b =
         primAppend a b

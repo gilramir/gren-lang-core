@@ -165,6 +165,9 @@ uint32ToInt : UInt32 -> Int
 uint64ToUInt32 : UInt64 -> UInt32
 
 
+{-| Bitwise operations on the 32-bit two's-complement pattern, with shift counts
+as [`Bits`](#Bits) gives them.
+-}
 instance Bits Int where
     popCount a =
         popcntInt a
@@ -262,6 +265,9 @@ shrInt64 : Int64 -> Int -> Int64
 ushrInt64 : Int64 -> Int -> Int64
 
 
+{-| Bitwise operations on the 64-bit two's-complement pattern, with shift counts
+as [`Bits`](#Bits) gives them.
+-}
 instance Bits Int64 where
     popCount a =
         int64ToInt (popcntInt64 a)
@@ -337,6 +343,9 @@ shlUInt32 : UInt32 -> Int -> UInt32
 ushrUInt32 : UInt32 -> Int -> UInt32
 
 
+{-| Bitwise operations on the 32-bit pattern. At an unsigned type `shiftRightBy`
+and `shiftRightZfBy` both fill with zeros.
+-}
 instance Bits UInt32 where
     popCount a =
         uint32ToInt (popcntUInt32 a)
@@ -408,6 +417,9 @@ shlUInt64 : UInt64 -> Int -> UInt64
 ushrUInt64 : UInt64 -> Int -> UInt64
 
 
+{-| Bitwise operations on the 64-bit pattern. At an unsigned type `shiftRightBy`
+and `shiftRightZfBy` both fill with zeros.
+-}
 instance Bits UInt64 where
     popCount a =
         uint32ToInt (uint64ToUInt32 (popcntUInt64 a))
@@ -488,6 +500,9 @@ int8ToInt : Int8 -> Int
 intToInt8 : Int -> Int8
 
 
+{-| Bitwise operations on the 8-bit two's-complement pattern, with shift counts
+as [`Bits`](#Bits) gives them.
+-}
 instance Bits Int8 where
     popCount a =
         popcntInt (andInt (int8ToInt a) 255)
@@ -547,6 +562,9 @@ uint8ToInt : UInt8 -> Int
 intToUInt8 : Int -> UInt8
 
 
+{-| Bitwise operations on the 8-bit pattern. At an unsigned type `shiftRightBy`
+and `shiftRightZfBy` both fill with zeros.
+-}
 instance Bits UInt8 where
     popCount a =
         popcntInt (uint8ToInt a)
@@ -602,6 +620,9 @@ int16ToInt : Int16 -> Int
 intToInt16 : Int -> Int16
 
 
+{-| Bitwise operations on the 16-bit two's-complement pattern, with shift counts
+as [`Bits`](#Bits) gives them.
+-}
 instance Bits Int16 where
     popCount a =
         popcntInt (andInt (int16ToInt a) 65535)
@@ -661,6 +682,9 @@ uint16ToInt : UInt16 -> Int
 intToUInt16 : Int -> UInt16
 
 
+{-| Bitwise operations on the 16-bit pattern. At an unsigned type `shiftRightBy`
+and `shiftRightZfBy` both fill with zeros.
+-}
 instance Bits UInt16 where
     popCount a =
         popcntInt (uint16ToInt a)

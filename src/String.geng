@@ -1947,6 +1947,7 @@ closeGrapheme fn acc =
 -- walker, which reached the same answer through a `typeof`.
 
 
+{-| Equal when the two hold the same characters. -}
 instance Eq String where
     eq a b =
         primEq a b
@@ -1960,6 +1961,9 @@ instance Eq String where
 -- astral character below U+E000-U+FFFF.
 
 
+{-| Code point order, character by character, with a prefix less than the
+longer string. This is the order of the strings' UTF-8 bytes too.
+-}
 instance Ord String where
     compare a b =
         let
@@ -1981,6 +1985,7 @@ instance Ord String where
 -- the operator always ran, with its arguments in the order it always had them.
 
 
+{-| `a ++ b` is `a` followed by `b`. -}
 instance Appendable String where
     append a b =
         primAppend a b

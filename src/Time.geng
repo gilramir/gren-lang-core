@@ -110,6 +110,8 @@ have a phone call or meeting at a certain POSIX time, there is no ambiguity.
 
 It is very hard for humans to _read_ a POSIX time though, so we use functions
 like [`toHour`](#toHour) and [`toMinute`](#toMinute) to `view` them.
+
+Ordering: earlier times are less.
 -}
 @derive(Eq, Ord, Inspect)
 type Posix = Posix Int64
@@ -165,6 +167,8 @@ the distinction bare millisecond arithmetic could not make. Build one with
 [inSeconds](#inSeconds) and its, and move a `Posix` with [add](#add).
 
     Time.add (Time.minutes 5) deadline
+
+Ordering: shorter durations are less, and a negative one is less than zero.
 -}
 @derive(Eq, Ord, Inspect)
 type Duration = Duration Int64
