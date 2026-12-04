@@ -121,6 +121,12 @@ builders =
             && Builder.length (Builder.append [] (builderOf [])) == 0
         )
     , holds "primSlice (slice) of all and of none" (Builder.slice 0 3 (builderOf three) == three && Builder.slice 3 3 (builderOf three) == [] && Builder.slice 0 0 (builderOf three) == [])
+    , holds "primSlice (slice, copy) is as long as asked"
+        (Array.length (Builder.slice 1 2 (builderOf three)) == 1
+            && Builder.length (Builder.copy (builderOf three)) == 3
+            && Builder.length (Builder.copy (builderOf [])) == 0
+            && Builder.toArray (Builder.pushLast 4 (Builder.copy (builderOf three))) == [ 10, 20, 30, 4 ]
+        )
     , holds "the transient's set, get, fill, copyWithin and rotate keep the length"
         (Builder.length (Builder.set 2 1 (builderOf three)) == 3
             && Builder.get 2 (builderOf three) == Just 30

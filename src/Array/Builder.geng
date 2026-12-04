@@ -728,9 +728,10 @@ slice from to builder =
 
 
 {-| One copy natively and on JavaScript, where a loop of `get` and `push` was
-a call an element (geng-lang `m4-puritty.md` §VA16). -}
+a call an element (geng-lang `m4-puritty.md` §VA16). Its length is trusted
+(`Test.Contracts`; `stdlib-refinements.md` §SR13). -}
 @prim("tr_slice")
-primSlice : (t : Builder a) -> (from : Int where 0 <= from) -> (to : Int where from <= to && to <= T.length t) -> Array a
+primSlice : (t : Builder a) -> (from : Int where 0 <= from) -> (to : Int where from <= to && to <= T.length t) -> (r : Array a where Array.length r == to - from)
 
 
 {-| A second builder with the same elements and a buffer of its own, so that
@@ -743,27 +744,27 @@ the two are written apart. The builder is left as it was.
     { a = toArray (pushLast 3 (copy start)), b = toArray (pushLast 4 start) }
         == { a = [ 1, 2, 3 ], b = [ 1, 2, 4 ] }
 
-It costs O(n) on JavaScript and natively, and O(n log n) on the BEAM.
+It costs O(n) on JavaScript and natively, two copies made by the platform,
+the second at the copy's first write, and O(n log n) on the BEAM.
+
+It promises the copy is as long as the builder (geng-lang
+`stdlib-refinements.md` §SR13).
 
 -}
-copy : Builder a -> Builder a
+copy : (builder : Builder a) -> (r : Builder a where Array.Builder.length r == Array.Builder.length builder)
 copy builder =
     let
         len =
             T.length builder
     in
-    copyRange builder 0 len (T.new len)
-
-
-{-| The elements of a builder from `i` up to, but not including, `to`, pushed
-onto another. -}
-copyRange : (b : Builder a) -> (i : Int where 0 <= i) -> (to : Int where to <= T.length b) -> (taken acc : Builder a) -> Builder a
-copyRange b i to acc =
-    if i < to then
-        copyRange b (i + 1) to (T.push acc (T.get b i))
+    -- one slice, then a builder of it, which copies it again at its first
+    -- write on JavaScript and natively: a loop of `get` and `push` was a call
+    -- an element (puritty's explorer, geng-lang `m4-model-check.md` §MK9)
+    if len > 0 then
+        fromArray (primSlice builder 0 len)
 
     else
-        acc
+        T.new 0
 
 
 {-| Converts a [Builder](#Builder) to an `Array`.
