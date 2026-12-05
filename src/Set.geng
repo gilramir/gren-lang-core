@@ -402,6 +402,7 @@ partition isGood (Set_gren_builtin dict) =
 -- ask.
 
 
+{-| Equal when the two hold the same members, however they were built. -}
 instance Eq a => Eq (Set a) where
     eq a b =
         toArray a == toArray b
@@ -411,6 +412,7 @@ instance Eq a => Eq (Set a) where
 -- `Debug.js` special case did by hand.
 
 
+{-| `Set [1, 2]`: the members in order. -}
 instance Inspect a => Inspect (Set a) where
     inspect members =
         Inspect.ctor "Set" [ inspect (toArray members) ]

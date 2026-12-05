@@ -22,13 +22,13 @@ Costs are per call. An `Int` is a 32-bit integer on every target (a JavaScript
 number, a C `int32_t`, an Erlang integer wrapped to 32 bits) and a `Float` an
 IEEE double, so arithmetic on either is O(1), and on the BEAM a `Float`
 operation is a guarded call, since a `Float` there may be an atom standing for
-NaN or an infinity (A1). `Int64` and `UInt64` are BigInts on JavaScript, about
-2.2 times a float on timestamp-shaped code and 20 to 30 times an `Int` in
-arithmetic-heavy loops (`int64-migration.md`), and a `Float32` is rounded after
-every operation, with `Math.fround` on JavaScript. `==` and `compare` cost what
-the instance at the type costs: O(1) at a number, `Char` or `Bool`, a walk to
-the first difference at a `String` or an `Array`, and a derived instance
-compares components in order and stops at the first that differs. `++` on
+NaN or an infinity. `Int64` and `UInt64` are BigInts on JavaScript, about 2.2
+times a float on timestamp-shaped code and 20 to 30 times an `Int` in
+arithmetic-heavy loops, and a `Float32` is rounded after every operation, with
+`Math.fround` on JavaScript. `==` and `compare` cost what the instance at the
+type costs: O(1) at a number, `Char` or `Bool`, a walk to the first difference
+at a `String` or an `Array`, and a derived instance compares components in
+order and stops at the first that differs. `++` on
 strings and arrays writes in place onto the latest version of an operand on
 JavaScript and natively, so a loop that appends to an accumulator is linear
 there.
@@ -41,8 +41,7 @@ there.
 - `(//)`: It costs O(1): a test of the divisor for zero and one division.
 - `(^)`: It costs one multiplication or two for each bit of an integer
   exponent, at most the type's width, and at `Float` and `Float32` one run of
-  fdlibm's `pow` written in Geng, a constant factor over the host's own
-  (`m2-fdlibm.md` §FD13).
+  fdlibm's `pow` written in Geng, a constant factor over the host's own.
 - `negate`: It costs O(1) at every numeric type.
 - `divFloor`: It costs O(1): a test of the divisor for zero, one division and
   one remainder.
@@ -90,10 +89,9 @@ there.
 
 ## Integers
 
-`Integral` is the integer half of `docs/arithmetic.md`: `//` truncates and
-`divFloor` floors, each with the remainder that completes its division identity
-(A11), and every one of them is **total** — a zero divisor answers rather than
-crashing (A3).
+`Integral` is the class of integer types: `//` truncates and `divFloor` floors,
+each with the remainder that completes its division identity, and every one of
+them is **total** — a zero divisor answers rather than crashing.
 
 @docs Integral, (//)
 
@@ -105,11 +103,12 @@ crashing (A3).
 
 ## The sized numeric types
 
-D2 gives Gren four more numeric types beside `Int` and `Float`, for the values
+Geng has five more numeric types beside `Int` and `Float`, for the values
 that have a width on the other side of an interface -- a file offset, a hash, a
 protobuf field -- rather than a width the machine picked. Each is a member of
 the same classes `Int` or `Float` is, so the operators do not change; the
-module named after each type holds its bounds and its conversions.
+module named after each type holds its bounds and its conversions. The four
+narrow integers, `Int8`, `UInt8`, `Int16` and `UInt16`, are members too.
 
 @docs Int64, UInt32, UInt64, BigInt, Float32
 
@@ -117,10 +116,10 @@ module named after each type holds its bounds and its conversions.
 ## The narrow integer types
 
 Four more, for a field of a binary protocol or a foreign function's argument
-that is eight or sixteen bits wide (`docs/arithmetic.md` A12). They are members
-of `Num`, `Integral` and `Bitwise.Bits` as the other integer types are, and
-arithmetic wraps at their width. They convert through `Int` and nothing else:
-`Int8.toInt` widens, and `Int8.fromInt` narrows, saturating.
+that is eight or sixteen bits wide. They are members of `Num`, `Integral` and
+`Bitwise.Bits` as the other integer types are, and arithmetic wraps at their
+width. They convert through `Int` and nothing else: `Int8.toInt` widens, and
+`Int8.fromInt` narrows, saturating.
 
 @docs Int8, UInt8, Int16, UInt16
 
@@ -229,8 +228,7 @@ type Int
 The refinement checker asks every call of `half` to show its argument is at
 least 0, and lets `half`'s body know it is. A name written on it is the
 argument's, and a predicate written after it is asked too:
-`(i : Nat where i < Array.length array)` is `0 <= i && i < Array.length array`
-(geng-lang `m4-refine.md` §RF35, D870).
+`(i : Nat where i < Array.length array)` is `0 <= i && i < Array.length array`.
 -}
 type alias Nat =
     (n : Int where 0 <= n)
@@ -263,14 +261,14 @@ type Float
 
 {-| A 64-bit signed integer: `-2^63` to `2^63 - 1`.
 
-`docs/int64-migration.md` M1 is the rule for when to reach for one:
+The rule for when to reach for one:
 
 > An index into something in memory is an `Int`; the size, offset or position
 > of something outside the process is an `Int64`.
 
 So a file's byte size, a database row id and a timestamp in milliseconds are
 `Int64`, and an `Array` index, a `String` length and a loop counter are `Int`.
-The reason is cost rather than taste: an `Int64` is a `BigInt` when Gren
+The reason is cost rather than taste: an `Int64` is a `BigInt` when Geng
 generates JavaScript, which is 20-30x an `Int` on arithmetic-dominated code, and
 `Int` is what almost everything is.
 
@@ -287,13 +285,13 @@ type Int64
 
 The type for a value that is a bit pattern rather than a quantity: a hash, a
 PCG generator's state, a protobuf fixed32, a colour channel packed four to a
-word. Arithmetic on one wraps at `2^32` the way an `Int`'s wraps at `2^31`
-(`docs/arithmetic.md` A6), and both right shifts are the logical one, because
-there is no sign bit to propagate (A11).
+word. Arithmetic on one wraps at `2^32` the way an `Int`'s wraps at `2^31`, and
+both right shifts are the logical one, because there is no sign bit to
+propagate.
 
-`shiftRightZfBy 0` is **not** the way to get one from an `Int`. That idiom
-worked in Gren before this type existed and it produced a value typed `Int` that
-no 32-bit signed integer can hold; [UInt32.fromIntWrap](UInt32#fromIntWrap) is
+`shiftRightZfBy 0` is **not** the way to get one from an `Int`. That idiom comes
+from Gren, which has no such type, and it produces a value typed `Int` that no
+32-bit signed integer can hold; [UInt32.fromIntWrap](UInt32#fromIntWrap) is
 the conversion it was standing in for.
 
 -}
@@ -304,7 +302,7 @@ type UInt32
 {-| A 64-bit unsigned integer: `0` to `2^64 - 1`.
 
 `UInt32`'s reasons at twice the width, and `Int64`'s cost: it is a `BigInt` when
-Gren generates JavaScript.
+Geng generates JavaScript.
 
 -}
 type UInt64
@@ -334,10 +332,10 @@ type BigInt
 
 {-| A 32-bit IEEE 754 binary floating-point number.
 
-`docs/arithmetic.md` A8: every operation on one rounds to single precision, so
-a `Float32` holds what a C `float` holds and nothing wider. It is the type for
-data that is single precision on the other side of an interface -- a vertex
-buffer, an audio sample, a protobuf `float` -- and not the type to compute in.
+Every operation on one rounds to single precision, so a `Float32` holds what a
+C `float` holds and nothing wider. It is the type for data that is single
+precision on the other side of an interface -- a vertex buffer, an audio sample,
+a protobuf `float` -- and not the type to compute in.
 `Float` is the default for a reason: it is what the machine is fast at, and on
 JavaScript a `Float32` is a `Float` with a rounding step after every operation.
 
@@ -370,16 +368,12 @@ type UInt16
     = UInt16 -- NOTE: The compiler provides the real implementation.
 
 
-{-| The types arithmetic works on: `Int` and `Float`.
+{-| The types arithmetic works on: `Int`, `Float` and the sized numeric types.
 
 `Num` is a **closed** class: which types belong to it is fixed by the compiler
-(`classes.md` §1.2) and only `core` may write an instance. What it is not any
-more is *empty*. Until D2 one kernel `+` served both members, because an `Int`
-and a `Float` are both JavaScript doubles and `+` is the same machine
-operation; a 32-bit `Int` ends that, since a sum at `Int` has to come back into
-range and a sum at `Float` must not. So the one body becomes one per member,
-and the class grows the methods `classes.md` §1.2 always listed for it (D144,
-`docs/m1b-int.md` §I11).
+and only `core` may write an instance. Each member has its own body for each
+method, since a sum at `Int` has to come back into range and a sum at `Float`
+must not.
 
     3002 + 4004 == 7006 -- all ints
 
@@ -397,14 +391,14 @@ could say one of these:
 **Note:** Languages like Java and JavaScript automatically convert `Int` values
 to `Float` values when you mix and match. This can make it difficult to be sure
 exactly what type of number you are dealing with. When you try to _infer_ these
-conversions (as Scala does) it can be even more confusing. Gren has opted for a
+conversions (as Scala does) it can be even more confusing. Geng has opted for a
 design that makes all conversions explicit.
 
 `negate` is what unary `-` means, at either member. At `Int` it wraps like
 everything else, so `negate x` and `0 - x` agree at every input including the
-minimum -- which is all `docs/arithmetic.md` A6 asks of it.
+minimum.
 
-`fromInt` is what an integer literal means where its type is a variable (D170).
+`fromInt` is what an integer literal means where its type is a variable.
 In `double : Num a => a -> a` saying `x + 1`, the `1` has no width of its own,
 so the compiler writes it as `fromInt 1` taken out of the instance the caller
 passed, and folds it back into a literal wherever specialization knows which
@@ -466,8 +460,7 @@ ltInt : Int -> Int -> Bool
 remInt : Int -> Int -> Int
 
 
-{-| `docs/arithmetic.md` A7 at an integer type, written once for all four of
-them.
+{-| `^` at an integer type, written once for all four of them.
 
 Square-and-multiply rather than repeated multiplication, because `2 ^ 2147483647`
 must not be two billion multiplications. It is one per bit of the exponent -- 31
@@ -476,8 +469,7 @@ stays `0`.
 
 **The literals are `fromInt`.** A `1` in a body over `a` has no width of its
 own, so it is taken out of the instance this was handed, and specialization
-folds it back into the literal at each member (D170). Until then each instance
-passed its own `0`, `1` and `2`, which was D149's hole showing through.
+folds it back into the literal at each member.
 
 **The division and the remainder are arguments too, and that is a
 measurement.** They could be `//` and `remainderBy`, which are total and would
@@ -485,8 +477,8 @@ need no argument -- and writing it that way put `Integral Int` in the linked set
 of every program that says `+`, because a witness is one binding and `pow` is a
 field of it. That is eight bindings and five record fields in the smallest
 program in the corpus, to reach a guard against a divisor of `2`. So the raw
-primitives are handed in, with a non-zero divisor as their precondition (C13)
-and `two` as the only divisor they ever see.
+primitives are handed in, with a non-zero divisor as their precondition and
+`two` as the only divisor they ever see.
 
 -}
 powIntegral :
@@ -544,6 +536,11 @@ powIntegralLoop rawDiv rawRem base exponent acc =
             )
 
 
+{-| Arithmetic on 32-bit integers, which wraps on every target:
+`2147483647 + 1 == -2147483648`. `pow` squares and multiplies, wrapping as it
+goes, so `2 ^ 32 == 0`; a negative exponent gives `0`, except at the bases
+`1` and `-1`.
+-}
 instance Num Int where
     add a b =
         addInt a b
@@ -584,6 +581,9 @@ negateFloat : Float -> Float
 intToFloat : Int -> Float
 
 
+{-| IEEE 754 double-precision arithmetic: each result is the nearest `Float`,
+and one too large is an infinity.
+-}
 instance Num Float where
     add a b =
         addFloat a b
@@ -607,24 +607,22 @@ instance Num Float where
 {-| The types you can divide with `//`, take a remainder of, and ask for a
 floor.
 
-`Integral` is `Int` and D2's other three integer types; `Fractional` is `Float`
-and `Float32`. Nothing is in both, which is what `classes.md` §0's defaulting
-rule leans on: `7 // 2` is an `Int` and `1 / 2` is a `Float` with neither
-written down.
+`Integral` is `Int` and the other integer types; `Fractional` is `Float` and
+`Float32`. Nothing is in both, which is what the defaulting rule leans on:
+`7 // 2` is an `Int` and `1 / 2` is a `Float` with neither written down.
 
 `//` truncates toward zero, so `10 // 4` is `2` and `-5 // 4` is `0 - 1`, and
 the remainder is discarded -- `3 // 4` gives what `truncate (3 / 4)` gives.
 
-**Every member is total.** `docs/arithmetic.md` A3 gives a zero divisor an
-answer rather than a crash, and the answer is picked so the division identity
-survives it: `n // 0` is `0` and `remainderBy 0 n` is `n`, because
-`n == (n // d) * d + remainderBy d n` at `d == 0` reads `n == 0 + n`. With `0`
-as the remainder it would read `n == 0`.
+**Every member is total.** A zero divisor gets an answer rather than a crash,
+and the answer is picked so the division identity survives it: `n // 0` is `0`
+and `remainderBy 0 n` is `n`, because `n == (n // d) * d + remainderBy d n` at
+`d == 0` reads `n == 0 + n`. With `0` as the remainder it would read `n == 0`.
 
 `minInt // -1` wraps back to `minInt` the way every other integer operation
-wraps (A6): the true quotient `2147483648` has no 32-bit representation.
+wraps: the true quotient `2147483648` has no 32-bit representation.
 
-A11 pairs each remainder with the division it is the remainder of:
+Each remainder is paired with the division it is the remainder of:
 
 | pairing | division | remainder | identity |
 |---|---|---|---|
@@ -644,7 +642,7 @@ dividend, and a common trick is `modBy 2` to tell even from odd:
         --                    == [ -1,  0, -3, -2, -1, 0, 1, 2, 3, 0, 1 ]
 
 Daan Leijen's [Division and Modulus for Computer Scientists][dm] is the paper
-behind both, and A11's table is its two rows.
+behind both, and the table above is its two rows.
 
 [dm]: https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/divmodnote-letter.pdf
 
@@ -666,6 +664,11 @@ class Integral a where
 -- flooring one.
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`.
+`-2147483648 // -1` wraps back to `-2147483648`.
+-}
 instance Integral Int where
     idiv n d =
         if eq d 0 then
@@ -726,8 +729,8 @@ asked.
 
     13 / 4 == 3.25
 
-IEEE answers `isNaN` and `isInfinite`: a `NaN` is not equal to itself, and A2's
-lawful `Eq` and `Ord` are written over exactly these.
+IEEE answers `isNaN` and `isInfinite`: a `NaN` is not equal to itself, and the
+lawful `Eq` and `Ord` at `Float` are written over exactly these.
 
     isNaN (0 / 0) == True
 
@@ -736,7 +739,7 @@ lawful `Eq` and `Ord` are written over exactly these.
     isInfinite (1 / 0) == True
 
 `fromFloat` is `Num`'s `fromInt` for a literal with a point in it: `x * 0.5` in
-a `Fractional a` body is `x * fromFloat 0.5` (D170).
+a `Fractional a` body is `x * fromFloat 0.5`.
 
 -}
 class Fractional a where
@@ -766,6 +769,9 @@ isNaNFloat : Float -> Bool
 isInfiniteFloat : Float -> Bool
 
 
+{-| IEEE division: `1 / 0` is infinity and `0 / 0` is NaN. `isNaN` and
+`isInfinite` answer as IEEE says.
+-}
 instance Fractional Float where
     fdiv a b =
         divFloat a b
@@ -1619,6 +1625,10 @@ ltInt64 : Int64 -> Int64 -> Bool
 intToInt64 : Int -> Int64
 
 
+{-| Arithmetic that wraps at 64 bits, as two's complement: the largest
+`Int64` plus one is the smallest. `pow` squares and multiplies, wrapping as it
+goes; a negative exponent gives `0`, except at the bases `1` and `-1`.
+-}
 instance Num Int64 where
     add a b =
         addInt64 a b
@@ -1639,6 +1649,11 @@ instance Num Int64 where
         intToInt64 a
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`.
+The smallest `Int64` divided by `-1` wraps back to itself.
+-}
 instance Integral Int64 where
     idiv n d =
         if eq d 0 then
@@ -1742,6 +1757,10 @@ ltUInt32 : UInt32 -> UInt32 -> Bool
 intAsUInt32 : Int -> UInt32
 
 
+{-| Arithmetic that wraps at 32 bits: results are taken modulo 2^32, so
+zero minus one is the largest `UInt32`. `fromInt` wraps a negative `Int` the
+same way. `pow` squares and multiplies, wrapping as it goes.
+-}
 instance Num UInt32 where
     add a b =
         addUInt32 a b
@@ -1762,6 +1781,11 @@ instance Num UInt32 where
         intAsUInt32 a
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`. For an unsigned type
+truncating and flooring agree.
+-}
 instance Integral UInt32 where
     idiv n d =
         if eq d 0 then
@@ -1832,6 +1856,10 @@ ltUInt64 : UInt64 -> UInt64 -> Bool
 int64AsUInt64 : Int64 -> UInt64
 
 
+{-| Arithmetic that wraps at 64 bits: results are taken modulo 2^64, so
+zero minus one is the largest `UInt64`. `fromInt` wraps a negative `Int` the
+same way. `pow` squares and multiplies, wrapping as it goes.
+-}
 instance Num UInt64 where
     add a b =
         addUInt64 a b
@@ -1852,6 +1880,11 @@ instance Num UInt64 where
         int64AsUInt64 (intToInt64 a)
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`. For an unsigned type
+truncating and flooring agree.
+-}
 instance Integral UInt64 where
     idiv n d =
         if eq d 0 then
@@ -1942,6 +1975,9 @@ ltBigInt : BigInt -> BigInt -> Bool
 intToBigInt : Int -> BigInt
 
 
+{-| Exact arithmetic on integers of any size: nothing wraps. A negative exponent
+gives `0`, except at the bases `1` and `-1`.
+-}
 instance Num BigInt where
     add a b =
         addBigInt a b
@@ -1962,6 +1998,10 @@ instance Num BigInt where
         intToBigInt a
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`.
+-}
 instance Integral BigInt where
     idiv n d =
         if eqBigInt d 0 then
@@ -2035,6 +2075,10 @@ remInt8 a b =
     intToInt8 (remInt (int8ToInt a) (int8ToInt b))
 
 
+{-| Arithmetic that wraps at 8 bits, as two's complement: the largest
+`Int8` plus one is the smallest. `pow` squares and multiplies, wrapping as it
+goes; a negative exponent gives `0`, except at the bases `1` and `-1`.
+-}
 instance Num Int8 where
     add a b =
         intToInt8 (addInt (int8ToInt a) (int8ToInt b))
@@ -2055,6 +2099,11 @@ instance Num Int8 where
         intToInt8 a
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`.
+The smallest `Int8` divided by `-1` wraps back to itself.
+-}
 instance Integral Int8 where
     idiv n d =
         if eq d 0 then
@@ -2122,6 +2171,10 @@ remUInt8 a b =
     intToUInt8 (remInt (uint8ToInt a) (uint8ToInt b))
 
 
+{-| Arithmetic that wraps at 8 bits: results are taken modulo 2^8, so
+zero minus one is the largest `UInt8`. `fromInt` wraps a negative `Int` the
+same way. `pow` squares and multiplies, wrapping as it goes.
+-}
 instance Num UInt8 where
     add a b =
         intToUInt8 (addInt (uint8ToInt a) (uint8ToInt b))
@@ -2142,6 +2195,11 @@ instance Num UInt8 where
         intToUInt8 a
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`. For an unsigned type
+truncating and flooring agree.
+-}
 instance Integral UInt8 where
     idiv n d =
         if eq d 0 then
@@ -2193,6 +2251,10 @@ remInt16 a b =
     intToInt16 (remInt (int16ToInt a) (int16ToInt b))
 
 
+{-| Arithmetic that wraps at 16 bits, as two's complement: the largest
+`Int16` plus one is the smallest. `pow` squares and multiplies, wrapping as it
+goes; a negative exponent gives `0`, except at the bases `1` and `-1`.
+-}
 instance Num Int16 where
     add a b =
         intToInt16 (addInt (int16ToInt a) (int16ToInt b))
@@ -2213,6 +2275,11 @@ instance Num Int16 where
         intToInt16 a
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`.
+The smallest `Int16` divided by `-1` wraps back to itself.
+-}
 instance Integral Int16 where
     idiv n d =
         if eq d 0 then
@@ -2280,6 +2347,10 @@ remUInt16 a b =
     intToUInt16 (remInt (uint16ToInt a) (uint16ToInt b))
 
 
+{-| Arithmetic that wraps at 16 bits: results are taken modulo 2^16, so
+zero minus one is the largest `UInt16`. `fromInt` wraps a negative `Int` the
+same way. `pow` squares and multiplies, wrapping as it goes.
+-}
 instance Num UInt16 where
     add a b =
         intToUInt16 (addInt (uint16ToInt a) (uint16ToInt b))
@@ -2300,6 +2371,11 @@ instance Num UInt16 where
         intToUInt16 a
 
 
+{-| `//` and `remainderBy` truncate toward zero; `divFloor` and `modBy` round
+toward negative infinity (see [`Integral`](#Integral)). A zero divisor gives
+an answer, not a crash: `n // 0` is `0` and `remainderBy 0 n` is `n`. For an unsigned type
+truncating and flooring agree.
+-}
 instance Integral UInt16 where
     idiv n d =
         if eq d 0 then
@@ -2390,6 +2466,9 @@ widenFloat32 : Float32 -> Float
 narrowToFloat32 : Float -> Float32
 
 
+{-| IEEE 754 single-precision arithmetic: each result is rounded to the nearest
+`Float32`, and one too large is an infinity.
+-}
 instance Num Float32 where
     add a b =
         addFloat32 a b
@@ -2410,6 +2489,8 @@ instance Num Float32 where
         narrowToFloat32 (intToFloat a)
 
 
+{-| IEEE division at single precision: `1 / 0` is infinity and `0 / 0` is NaN.
+-}
 instance Fractional Float32 where
     fdiv a b =
         divFloat32 a b
@@ -2482,6 +2563,7 @@ class Eq a where
 -- every backend but this one, so it is a Geng `if`.
 
 
+{-| Equal when the two numbers are. -}
 instance Eq Int where
     eq a b =
         eqInt a b
@@ -2495,6 +2577,10 @@ instance Eq Int where
 -- cannot use the operators it declares -- the table is built from imports.
 
 
+{-| Equal when the two numbers are, with one change to IEEE: every NaN is
+equal to every other NaN, so `==` is a true equivalence and agrees with
+`compare`. `-0.0 == 0.0`, as in IEEE.
+-}
 instance Eq Float where
     eq a b =
         or
@@ -2502,6 +2588,7 @@ instance Eq Float where
             (and (isNaN a) (isNaN b))
 
 
+{-| `True` equals `True` and `False` equals `False`. -}
 instance Eq Bool where
     eq a b =
         if a then
@@ -2514,21 +2601,25 @@ instance Eq Bool where
             True
 
 
+{-| Equal when the two numbers are. -}
 instance Eq Int64 where
     eq a b =
         eqInt64 a b
 
 
+{-| Equal when the two numbers are. -}
 instance Eq UInt32 where
     eq a b =
         eqUInt32 a b
 
 
+{-| Equal when the two numbers are. -}
 instance Eq UInt64 where
     eq a b =
         eqUInt64 a b
 
 
+{-| Equal when the two numbers are, at any size. -}
 instance Eq BigInt where
     eq a b =
         eqBigInt a b
@@ -2538,6 +2629,9 @@ instance Eq BigInt where
 -- is a relation and agrees with `compare a b == EQ`.
 
 
+{-| Equal when the two numbers are, with every NaN equal to every other NaN,
+as for `Float`.
+-}
 instance Eq Float32 where
     eq a b =
         or
@@ -2549,21 +2643,25 @@ instance Eq Float32 where
 -- equal to another exactly when its `Int` is (A12 item 2).
 
 
+{-| Equal when the two numbers are. -}
 instance Eq Int8 where
     eq a b =
         eqInt (int8ToInt a) (int8ToInt b)
 
 
+{-| Equal when the two numbers are. -}
 instance Eq UInt8 where
     eq a b =
         eqInt (uint8ToInt a) (uint8ToInt b)
 
 
+{-| Equal when the two numbers are. -}
 instance Eq Int16 where
     eq a b =
         eqInt (int16ToInt a) (int16ToInt b)
 
 
+{-| Equal when the two numbers are. -}
 instance Eq UInt16 where
     eq a b =
         eqInt (uint16ToInt a) (uint16ToInt b)
@@ -2591,6 +2689,7 @@ class Ord a where
 -- 20,000 `Int`s from 3.41 ms to 2.55.
 
 
+{-| Numeric order. -}
 instance Ord Int where
     compare a b =
         if ltInt a b then
@@ -2609,6 +2708,10 @@ instance Ord Int where
 -- intransitive one does not fail, it silently loses keys.
 
 
+{-| Numeric order, with one change to IEEE: every NaN is equal to every other
+and greater than every number, infinity included. So the order is total,
+and a `Dict` or `Set` keyed by `Float` loses nothing.
+-}
 instance Ord Float where
     compare a b =
         if isNaN a then
@@ -2643,6 +2746,7 @@ instance Ord Float where
 -- type (§G42.3).
 
 
+{-| `False < True`. -}
 instance Ord Bool where
     compare a b =
         if a then
@@ -2666,6 +2770,7 @@ instance Ord Bool where
 -- was meant to replace (§G51).
 
 
+{-| Numeric order. -}
 instance Ord Int64 where
     compare a b =
         if ltInt64 a b then
@@ -2678,6 +2783,7 @@ instance Ord Int64 where
             EQ
 
 
+{-| Numeric order, as unsigned values: zero is the least. -}
 instance Ord UInt32 where
     compare a b =
         if ltUInt32 a b then
@@ -2690,6 +2796,7 @@ instance Ord UInt32 where
             EQ
 
 
+{-| Numeric order, as unsigned values: zero is the least. -}
 instance Ord UInt64 where
     compare a b =
         if ltUInt64 a b then
@@ -2702,6 +2809,7 @@ instance Ord UInt64 where
             EQ
 
 
+{-| Numeric order, at any size. -}
 instance Ord BigInt where
     compare a b =
         if ltBigInt a b then
@@ -2718,6 +2826,7 @@ instance Ord BigInt where
 -- non-negative `Int`, so `i32_lt` is the unsigned comparison too.
 
 
+{-| Numeric order. -}
 instance Ord Int8 where
     compare a b =
         if ltInt (int8ToInt a) (int8ToInt b) then
@@ -2730,6 +2839,7 @@ instance Ord Int8 where
             EQ
 
 
+{-| Numeric order, as unsigned values: zero is the least. -}
 instance Ord UInt8 where
     compare a b =
         if ltInt (uint8ToInt a) (uint8ToInt b) then
@@ -2742,6 +2852,7 @@ instance Ord UInt8 where
             EQ
 
 
+{-| Numeric order. -}
 instance Ord Int16 where
     compare a b =
         if ltInt (int16ToInt a) (int16ToInt b) then
@@ -2754,6 +2865,7 @@ instance Ord Int16 where
             EQ
 
 
+{-| Numeric order, as unsigned values: zero is the least. -}
 instance Ord UInt16 where
     compare a b =
         if ltInt (uint16ToInt a) (uint16ToInt b) then
@@ -2771,6 +2883,9 @@ instance Ord UInt16 where
 -- intransitive one does not fail, it silently loses keys.
 
 
+{-| Numeric order, with every NaN equal to every other and greater than every
+number, as for `Float`.
+-}
 instance Ord Float32 where
     compare a b =
         if isNaNFloat32 a then
@@ -2805,10 +2920,9 @@ lt a b =
 
 
 {-| `b < a`. Every `compare` is antisymmetric, `compare a b` is `GT` exactly
-when `compare b a` is `LT` (NaN included: it sorts after every other value,
-A2), so `>`, `<=` and `>=` are `<` with the operands flipped or negated. At
-`Int` that is one test where `GT`'s was two, `a < b` and then `b < a`
-(review-2026-11-21 §6).
+when `compare b a` is `LT` (NaN included: it sorts after every other value),
+so `>`, `<=` and `>=` are `<` with the operands flipped or negated. At `Int`
+that is one test where `GT`'s was two, `a < b` and then `b < a`.
 -}
 gt : Ord a => a -> a -> Bool
 gt a b =
@@ -2901,7 +3015,7 @@ type Order
 {-| A “Boolean” value. It can either be `True` or `False`.
 
 **Note:** Programmers coming from JavaScript, Java, etc. tend to reach for
-boolean values way too often in Gren. Using a [union type][ut] is often clearer
+boolean values way too often in Geng. Using a [union type][ut] is often clearer
 and more reliable. You can learn more about this from Jeremy [here][jf] or
 from Richard [here][rt].
 
@@ -3025,7 +3139,7 @@ xor a b =
     [ 1, 1, 2 ] ++ [ 3, 5, 8 ] == [ 1, 1, 2, 3, 5, 8 ]
 
 
-An ordinary open class as of D138: `String` and `Array a` are its two instances
+An ordinary open class: `String` and `Array a` are its two instances
 because they are the two `core` declares, not because the compiler knows their
 names. `++` is `append`, so a use of the operator picks its instance from the
 type at that use, and what used to decide it — a `typeof` test inside the kernel

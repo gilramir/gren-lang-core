@@ -7,8 +7,7 @@ module Bytes.Owned exposing
     )
 
 {-| Bytes with one owner: made once from a builder, then only read, and given
-back to the allocator where they are dropped (geng-lang `m4-owned-pages.md`
-D1031).
+back to the allocator where they are dropped.
 
 A [`Bytes`](Bytes#Bytes) is shared: a slice is a view of what it was cut
 from, and anything may keep one, so nothing can show that some bytes are no
@@ -17,7 +16,7 @@ longer needed until the collector looks. An `Owned` is affine, as a
 that only reads it borrows it, and the compiler refuses a program that uses
 it after handing it on. So where one is used for the last time, natively the
 compiler gives its bytes back there, as it gives back a dropped builder's
-buffer (`docs/user/memory.md`).
+buffer (`geng help memory`).
 
     import Array.Builder as Builder
     import Bytes.Owned as Owned exposing (Owned)
@@ -56,7 +55,7 @@ import Maybe exposing (Maybe(..))
 
 
 {-| Bytes with one owner. Used at most once, as a builder is: a function that
-only reads it borrows it (geng-lang `m4-own.md` D921, D928).
+only reads it borrows it.
 -}
 @affine
 type Owned
@@ -221,10 +220,11 @@ primTakeFirst : (taken o : Owned) -> (n : Int where 0 <= n && n <= Bytes.Owned.l
 primToBytes : (o : Owned) -> (r : Bytes where Bytes.length r == Bytes.Owned.length o)
 
 
--- Owned bytes are written as the `Bytes` they hold, after `Owned`:
--- `Owned (Bytes [104, 105])` (Dnene91, R5). Here, since
--- `Inspect` cannot import this module: `Bytes.Owned` imports `Bytes`, which
--- imports `Inspect`. 
+-- Here, since `Inspect` cannot import this module: `Bytes.Owned` imports
+-- `Bytes`, which imports `Inspect`.
+{-| Owned bytes are written as the `Bytes` they hold, after `Owned`:
+`Owned (Bytes [104, 105])`.
+-}
 instance Inspect Owned where
     inspect o =
         Inspect.ctor "Owned" [ Inspect.arg (inspect (toBytes o)) ]

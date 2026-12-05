@@ -18,7 +18,7 @@ every task `respond` starts: a `Task.concurrent`, `Task.race` or
 succeeding, failing or being cancelled, the context is what it was before.
 
 Every value is a `String`, so no two libraries can disagree about what a key
-holds; a number goes in as its digits (geng-lang `m2-beam-toptier.md` D449).
+holds; a number goes in as its digits.
 
 
 ## Reading
@@ -26,7 +26,7 @@ holds; a number goes in as its digits (geng-lang `m2-beam-toptier.md` D449).
 ## Costs
 
 A context is an array of key and value strings that the scheduler keeps with
-each process (D449), and each function here turns it into a `Dict` to read it,
+each process, and each function here turns it into a `Dict` to read it,
 so its costs grow with the number k of keys in the context, which is small in
 practice. Costs are per call.
 
@@ -88,7 +88,7 @@ with fields task =
 -- THE SCHEDULER'S HALF
 
 
-{-| The running process's context, as the scheduler keeps it (D449). -}
+{-| The running process's context, as the scheduler keeps it. -}
 @prim("task_context")
 entries : Task x (Array { key : String, value : String })
 

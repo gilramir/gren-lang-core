@@ -8,15 +8,14 @@ module Int8 exposing
 {-| The bounds and the conversions of an 8-bit signed integer.
 
 The **type** is [Basics.Int8](Basics#Int8), so `+`, `//`, `modBy` and
-`Bitwise.shiftLeftBy` all work on one with no import, and wrap at its width
-(`docs/arithmetic.md` A6). A literal is given the type by an annotation:
-`(127 : Int8)`.
+`Bitwise.shiftLeftBy` all work on one with no import, and wrap at its width. A
+literal is given the type by an annotation: `(127 : Int8)`.
 
 **When to use one.** For a signed byte in a binary format, or a C `int8_t` or a Java `byte` across an extern. It is not smaller in memory than an `Int`
 anywhere but inside a `Bytes`, and it is not faster: every operation is `Int`'s
-and a wrap (`docs/arithmetic.md` A12).
+and a wrap.
 
-**It converts through `Int` and nothing else** (D342). An `Int64` becomes one
+**It converts through `Int` and nothing else**. An `Int64` becomes one
 through [Int64.toInt](Int64#toInt) first, and a `Float` through
 [Math.round](Math#round) or its siblings.
 
@@ -35,7 +34,7 @@ Every `Int8` is an `Int`, so this has one name and no variants.
 
 ## From an `Int`
 
-A10's three names: saturating, the low bits, and `Maybe`.
+The three names every narrowing has: saturating, the low bits, and `Maybe`.
 
 @docs fromInt, fromIntWrap, fromIntChecked
 

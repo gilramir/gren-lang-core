@@ -19,7 +19,7 @@ a socket are different types:
         = Database Handle
 
 On JavaScript a `Handle` is any value the implementation returned, and it
-crosses the boundary unchanged in both directions (`ffi.md` F3, D199).
+crosses the boundary unchanged in both directions.
 -}
 type Handle
     = Handle Never

@@ -13,15 +13,12 @@ module Array.Builder exposing
 Unless you have a performance problem, it's recommended to stick with the functions
 in the `Array` module.
 
-A `Builder` *is* the `tr_` transient (`m1b-arr-prim.md` D240), and this module
-is the public face of it.
-
 ## Costs
 
 On JavaScript and natively a builder is a mutable buffer with the count of its
-elements, written in place (geng-lang `m4-own.md` D976). A builder is used at
-most once: a call that writes it gives it up, and the compiler refuses a
-program that uses it again (D963), so each call is given the builder the call
+elements, written in place. A builder is used at most once: a call that
+writes it gives it up, and the compiler refuses a program that uses it again,
+so each call is given the builder the call
 before answered and nothing can see what a write replaced. Where two are
 wanted, [`copy`](#copy) makes a second with a buffer of its own. Natively a
 buffer of pointers of at most 1 MiB is copied once after each minor collection
@@ -32,28 +29,28 @@ about five steps, however the builder is used, and `toArray` builds a tuple.
 Each cost is per call, n being the builder's length.
 
 [`append`](#append), [`setMany`](#setMany), [`fill`](#fill) and
-[`copyWithin`](#copyWithin) write a run of m elements in one call (geng-lang
-`m4-puritty.md` D904): on JavaScript and natively one builder and O(m), where
+[`copyWithin`](#copyWithin) write a run of m elements in one call: on
+JavaScript and natively one builder and O(m), where
 a loop of `pushLast` or `set` is m calls.
 
 [`update`](#update) and [`swap`](#swap) take an element out of a builder
 while it is written, and [`moveWithin`](#moveWithin) moves elements and says
-what is left where they were (geng-lang `m4-unique.md` D913). They are for a
+what is left where they were. They are for a
 builder of builders, or of other values written in place: written with them,
 an element has one owner while it is out, where one taken out with `get` and
 put back with `set` has two, the builder still holding it, which the compiler
 refuses. Each costs what the `get` and `set` it is made of cost.
 [`rotate`](#rotate) turns a run of elements in one call, so that each is in
-one place afterwards with nothing left behind (geng-lang `m4-puritty.md`
-D991): a region of a builder of rows scrolled.
+one place afterwards with nothing left behind: a region of a builder of rows
+scrolled.
 
 [`slice`](#slice) and [`copy`](#copy) only look at the builder they are
-given, and copy what they answer out of it, O(n) (geng-lang `m4-own.md`
-D931): a copy that leaves the builder where it is, for a builder of
-builders, where [`toArray`](#toArray) would take it.
+given, and copy what they answer out of it, O(n): a copy that leaves the
+builder where it is, for a builder of builders, where [`toArray`](#toArray)
+would take it.
 [`appendSlice`](#appendSlice) copies a run of one builder onto another in
-one call, with no array between them (geng-lang `m4-puritty.md` D996): a
-row of a builder of rows read out onto a page.
+one call, with no array between them: a row of a builder of rows read out
+onto a page.
 
 @docs Builder, empty, repeat, fromArray, pushLast, append, appendSlice, set, get, getProven, length
 @docs update, swap
@@ -65,9 +62,8 @@ row of a builder of rows read out onto a page.
 [`pushUtf8`](#pushUtf8) writes a code point as UTF-8 onto a builder of
 bytes, and [`spanMasked`](#spanMasked) and [`appendNarrowed`](#appendNarrowed)
 read a run of a builder of `Int64` words: how far its words agree in some
-bits, and their low bytes copied onto a builder of bytes (geng-lang
-`m3-bytes-access.md` §BA21). Each is one call where a loop was a call a byte
-or a word.
+bits, and their low bytes copied onto a builder of bytes. Each is one call
+where a loop was a call a byte or a word.
 
 @docs pushUtf8, spanMasked, appendNarrowed
 
@@ -119,9 +115,8 @@ maxHint =
 
 It costs O(n), written in one call, and its first write costs O(1): where
 `fromArray (Array.repeat n x)` makes the array and then copies it at the
-first write, this makes the builder alone. A ring of cells made again at
-each resize of a terminal was those two copies (puritty `vt-core.md`
-§VC35). A negative `n` is an empty builder.
+first write, this makes the builder alone. A negative `n` is an empty
+builder.
 
 -}
 repeat : (n : Int) -> a -> (r : Builder a where (n <= 0 && Array.Builder.length r == 0) || (0 < n && Array.Builder.length r == n))
@@ -216,8 +211,7 @@ decoder would have read it.
 
     pushUtf8 0xE9 (empty 2) |> toArray == [ 0xC3, 0xA9 ]
 
-It costs one write of one to four bytes, where four `pushLast`s are four
-(geng-lang `m3-bytes-access.md` §BA21).
+It costs one write of one to four bytes, where four `pushLast`s are four.
 
 -}
 pushUtf8 : Int -> (taken builder : Builder UInt8) -> (r : Builder UInt8 where Array.Builder.length builder + 1 <= Array.Builder.length r && Array.Builder.length r <= Array.Builder.length builder + 4)
@@ -291,7 +285,7 @@ the index is out of bounds. A negative index counts back from the end, as in
 It costs O(1) amortized on JavaScript and natively, and O(log n) on the BEAM,
 so a loop of builder sets is linear on every target where a loop of
 [`Array.set`](Array#set) copies the array at each step on JavaScript and
-natively (geng-lang `m3-cost.md` D753).
+natively.
 
 -}
 set : Int -> a -> (taken builder : Builder a) -> (r : Builder a where Array.Builder.length r == Array.Builder.length builder)
@@ -356,8 +350,7 @@ take the element out, leaving a placeholder, write it, and `set` it back.
 It costs a [`get`](#get) and a [`set`](#set).
 
 For an index of 0 or more it promises, as `get` does, that `old` is a `Just`
-exactly when the index is inside the builder (geng-lang
-`stdlib-refinements.md` §SR7).
+exactly when the index is inside the builder.
 
 -}
 swap : (index : Int) -> a -> (taken builder : Builder a) -> (r : { old : Maybe a, builder : Builder a } where Array.Builder.length r.builder == Array.Builder.length builder && (index < 0 || Maybe.isJust r.old == (index < Array.Builder.length builder)))
@@ -614,12 +607,11 @@ bounds. A negative index counts back from the end, as in
 
 It costs O(1) on JavaScript and natively, and O(log n) on the BEAM. It is
 inlined, so a caller that matches the answer takes its branch with no `Just`
-built (geng-lang `m4-puritty.md` §VA26, D998).
+built.
 
 For an index of 0 or more it promises that the answer is a `Just` exactly
 when the index is inside the builder, so that a read the program keeps in
-range has a `Nothing` the compiler shows never runs (geng-lang
-`m4-proof-report.md` PR16).
+range has a `Nothing` the compiler shows never runs.
 
 -}
 @inline
@@ -647,8 +639,8 @@ length builder =
 
 
 {-| Get the element at the given index, an index the compiler has proved is
-inside the builder (geng-lang `m4-refine-t1.md` TO10), as
-[`Array.getProven`](Array#getProven) does for an array. Use it where a test
+inside the builder, as [`Array.getProven`](Array#getProven) does for an
+array. Use it where a test
 the program makes anyway keeps the index in range; elsewhere [`get`](#get)
 answers `Nothing` outside the builder. A negative index is not counted from
 the end, as it is by `get`.
@@ -664,7 +656,7 @@ getProven i builder =
 
 {-| The index a negative one counts back to, or -1 when it is outside the
 builder: an `Int` and not a `Maybe`, so that its refinement can say where it
-is (geng-lang `m4-refine.md` §RF27).
+is.
 -}
 actualIndex : (index : Int) -> (builder : Builder a) -> (r : Int where (r == -1 || (0 <= r && r < T.length builder)) && (index < 0 || (index < T.length builder && r == index) || (T.length builder <= index && r == -1)))
 actualIndex index builder =
@@ -728,8 +720,7 @@ slice from to builder =
 
 
 {-| One copy natively and on JavaScript, where a loop of `get` and `push` was
-a call an element (geng-lang `m4-puritty.md` §VA16). Its length is trusted
-(`Test.Contracts`; `stdlib-refinements.md` §SR13). -}
+a call an element. Its length is trusted, and `Test.Contracts` checks it. -}
 @prim("tr_slice")
 primSlice : (t : Builder a) -> (from : Int where 0 <= from) -> (to : Int where from <= to && to <= T.length t) -> (r : Array a where Array.length r == to - from)
 
@@ -747,8 +738,7 @@ the two are written apart. The builder is left as it was.
 It costs O(n) on JavaScript and natively, two copies made by the platform,
 the second at the copy's first write, and O(n log n) on the BEAM.
 
-It promises the copy is as long as the builder (geng-lang
-`stdlib-refinements.md` §SR13).
+It promises the copy is as long as the builder.
 
 -}
 copy : (builder : Builder a) -> (r : Builder a where Array.Builder.length r == Array.Builder.length builder)

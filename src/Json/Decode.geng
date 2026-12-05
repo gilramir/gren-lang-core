@@ -8,7 +8,7 @@ module Json.Decode exposing
     , lazy, value, null, succeed, fail, andThen, andMap
     )
 
-{-| Turn JSON values into Gren values. We've inherited this from Elm. Definitely check out this [intro to
+{-| Turn JSON values into Geng values. We've inherited this from Elm. Definitely check out this [intro to
 JSON decoders][guide] to get a feel for how this library works!
 
 [guide]: https://guide.elm-lang.org/effects/json.html
@@ -88,7 +88,7 @@ type Decoder a
     = Decoder (Json.Value.Value -> Result Error a)
 
 
-{-| Decode a JSON string into an Gren `String`.
+{-| Decode a JSON string into a Geng `String`.
 
     decodeString string "true"              == Err ...
     decodeString string "42"                == Err ...
@@ -112,7 +112,7 @@ string =
         )
 
 
-{-| Decode a JSON boolean into an Gren `Bool`.
+{-| Decode a JSON boolean into a Geng `Bool`.
 
     decodeString bool "true"              == Ok True
     decodeString bool "42"                == Err ...
@@ -136,7 +136,7 @@ bool =
         )
 
 
-{-| Decode a JSON number into an Gren `Int`.
+{-| Decode a JSON number into a Geng `Int`.
 
     decodeString int "true"              == Err ...
     decodeString int "42"                == Ok 42
@@ -168,7 +168,7 @@ int =
         )
 
 
-{-| Decode a JSON number into an Gren `Float`.
+{-| Decode a JSON number into a Geng `Float`.
 
     decodeString float "true"              == Err ..
     decodeString float "42"                == Ok 42
@@ -196,7 +196,7 @@ float =
 -- DATA STRUCTURES
 
 
-{-| Decode a nullable JSON value into an Gren value.
+{-| Decode a nullable JSON value into a Geng value.
 
     decodeString (nullable int) "13"    == Ok (Just 13)
     decodeString (nullable int) "42"    == Ok (Just 42)
@@ -214,7 +214,7 @@ nullable decoder =
         ]
 
 
-{-| Decode a JSON array into an Gren `Array`.
+{-| Decode a JSON array into a Geng `Array`.
 
     decodeString (array int) "[1,2,3]" == Ok [ 1, 2, 3 ]
 
@@ -256,7 +256,7 @@ arrayHelp run items i count acc =
                 Ok (Builder.toArray acc)
 
 
-{-| Decode a JSON object into an Gren `Dict`.
+{-| Decode a JSON object into a Geng `Dict`.
 
     decodeString (dict int) "{ \"alice\": 42, \"bob\": 99 }"
         == Ok (Dict.empty |> Dict.set "alice" 42 |> Dict.set "bob" 99)
@@ -321,7 +321,7 @@ dict decoder =
     map (\pairs -> Array.foldl (\p coll -> Dict.set p.key p.value coll) Dict.empty pairs) (keyValuePairs decoder)
 
 
-{-| Decode a JSON object into an Gren `Array` of pairs.
+{-| Decode a JSON object into a Geng `Array` of pairs.
 
     decodeString (keyValuePairs int) "{ \"alice\": 42, \"bob\": 99 }"
         == Ok [ { key = "alice", value = 42 }, { key = "bob", value = 99 } ]
@@ -943,7 +943,7 @@ indent str =
 -- FANCY PRIMITIVES
 
 
-{-| Ignore the JSON and produce a certain Gren value.
+{-| Ignore the JSON and produce a certain Geng value.
 
     decodeString (succeed 42) "true"    == Ok 42
     decodeString (succeed 42) "[1,2,3]" == Ok 42
@@ -1079,9 +1079,7 @@ infinitely. What is a `comment`? It is a decoder for objects where the
 
 By using `array (lazy (\_ -> comment))` we make sure the decoder only expands
 to be as deep as the JSON we are given. You can read more about recursive data
-structures [here].
-
-[here]: https://github.com/elm/compiler/blob/master/hints/recursive-alias.md
+structures with `geng help hint recursive-alias`.
 
 It costs O(1) beyond the decoder, and calls the function to build that decoder
 each time it runs.
@@ -1092,7 +1090,7 @@ lazy thunk =
     andThen thunk (succeed {})
 
 
-{-| Do not do anything with a JSON value, just bring it into Gren as a `Value`.
+{-| Do not do anything with a JSON value, just bring it into Geng as a `Value`.
 This can be useful if you have particularly complex data that you would like to
 deal with later. Or if you are going to send it out a port and do not care
 about its structure.
@@ -1105,7 +1103,7 @@ value =
     Decoder Ok
 
 
-{-| Decode a `null` value into some Gren value.
+{-| Decode a `null` value into some Geng value.
 
     decodeString (null False) "null" == Ok False
     decodeString (null 42) "null"    == Ok 42

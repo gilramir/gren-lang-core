@@ -99,7 +99,7 @@ In the above example, we create an array containing 3 integers
 starting at 5.
 
 It costs O(n), calling the function n times, and on JavaScript and natively
-allocates the array once (geng-lang `m4-puritty.md` D905).
+allocates the array once.
 
 `offset + index` wraps as `Int` does, so `fn` is promised that its index is
 from `offset` up to `offset + n` only when the last, `offset + n - 1`, is
@@ -124,7 +124,7 @@ initialize len offset fn =
     repeat 5 3 == [ 3, 3, 3, 3, 3 ]
 
 It costs O(n), one write of the value into each element on JavaScript and
-natively (geng-lang `m4-puritty.md` D905).
+natively.
 
 -}
 repeat : (n : Int) -> a -> (r : Array a where (n < 1 && Array.length r == 0) || (1 <= n && Array.length r == n))
@@ -146,7 +146,7 @@ repeat n val =
 An array holds at most 2^31 − 1 elements. A range of more, such as
 `range 0 2147483647`, ends the program with a message naming the limit, as
 running out of memory would; [`rangeChecked`](#rangeChecked) answers `Nothing`
-instead (geng-lang `m4-refine.md` §RF41).
+instead.
 
 It costs O(n) in the number of elements it makes.
 
@@ -604,7 +604,7 @@ It costs O(n) on JavaScript and natively, where it copies the array, and O(log
 n) on the BEAM once the array is a tree, which the first set of a long array
 makes it, at O(n). A loop that sets elements of the array it hands back to
 itself, in its own body, keeping no older version, is written in place on
-JavaScript and natively (geng-lang Dgmk34); to set many elements in a loop
+JavaScript and natively; to set many elements in a loop
 whatever its shape, use [`Array.Builder.set`](Array-Builder#set).
 
 -}
@@ -901,8 +901,7 @@ append fst second =
     flatten [ [ 1 ], [ 2 ], [ 4, 5 ] ] == [ 1, 2, 4, 5 ]
 
 It costs O(n) in the total length of the arrays, plus one step for each array,
-which on JavaScript and natively copies the array into the result at once
-(geng-lang `m4-puritty.md` D905).
+which on JavaScript and natively copies the array into the result at once.
 
 -}
 flatten : Array (Array a) -> Array a
@@ -1294,11 +1293,17 @@ sortWith fn array =
 -- instance is handed, and the kernel cannot call one.
 
 
+{-| Equal when the two arrays have the same length and equal elements at every
+index.
+-}
 instance Eq a => Eq (Array a) where
     eq a b =
         length a == length b && eqFrom 0 a b
 
 
+{-| Lexicographic order: the first index where the elements differ decides, and
+an array that is a prefix of another is less than it.
+-}
 instance Ord a => Ord (Array a) where
     compare a b =
         compareFrom 0 a b
@@ -1308,6 +1313,7 @@ instance Ord a => Ord (Array a) where
 -- element, so there is nothing for the instance to be handed.
 
 
+{-| `a ++ b` is the elements of `a` followed by those of `b`. -}
 instance Appendable (Array a) where
     append a b =
         primAppend a b
@@ -1384,7 +1390,7 @@ unsafeGet : (arr : Array a) -> (i : Int where 0 <= i && i < Array.length arr) ->
 
 {-| `Array.Transient.new` without its leniency: a count below 0 stands for one
 past 2^31 − 1, and the primitive ends the program with a message naming the
-limit, as `Bytes`' `bt_new` does (geng-lang `m4-refine.md` §RF41, Dnene5).
+limit, as `Bytes`' `bt_new` does.
 -}
 @prim("tr_new_or_crash")
 primNewOrCrash : Int -> (r : Transient a where T.length r == 0)
@@ -1628,7 +1634,7 @@ mapAndFlattenHelp fn array index len acc =
         acc
 
 
-{-| The array's elements pushed onto the transient, in one call (D905). -}
+{-| The array's elements pushed onto the transient, in one call. -}
 pushAll : Array a -> (taken acc : Transient a) -> Transient a
 pushAll array acc =
     transientSetArray acc (T.length acc) array
@@ -1656,7 +1662,7 @@ map3Help fn xs ys zs index len acc =
 or `len` if there is none, so `runEnd fn array 1 len == len` says the array is
 already in order. The scan stops at the first descent, so an unsorted array
 pays a comparison or two. This is not run detection: only a single run
-covering the whole array is used (`m1b-arr-prim.md` §AR17, D330).
+covering the whole array is used.
 -}
 runEnd : (a -> a -> Order) -> Array a -> Int -> Int -> Int
 runEnd fn array at len =
@@ -1678,9 +1684,8 @@ from the left run when the two compare `EQ`.
 
 Each bound is compared before it is added, `width < len - width` rather than
 `width + width < len`, since past 2^30 elements the sum wraps negative and
-the merge would read and write outside the transients (geng-lang
-`m4-refine.md` §RF27, D851). The refinements are what the checker proves
-every read and write by.
+the merge would read and write outside the transients. The refinements are
+what the checker proves every read and write by.
 -}
 sortPasses : (a -> a -> Order) -> (taken src : Transient a) -> (taken dst : Transient a where T.length dst == T.length src) -> (width : Int where 0 < width) -> (len : Int where len == T.length src) -> (r : Transient a where T.length r == len)
 sortPasses fn src dst width len =

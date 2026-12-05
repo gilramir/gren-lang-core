@@ -15,10 +15,10 @@ nobody used. So this module is the arithmetic's companion and not its home:
 `+`, `//`, `modBy` and `Bitwise.shiftLeftBy` all work on an `Int64` with no
 import at all, and what is here is what only this width can answer.
 
-**When to use one.** `docs/int64-migration.md` M1: an index into something in
-memory is an `Int`; the size, offset or position of something outside the
-process is an `Int64`. A file's byte size, a database row id and a timestamp
-in milliseconds are `Int64`; an `Array` index is not.
+**When to use one.** An index into something in memory is an `Int`; the size,
+offset or position of something outside the process is an `Int64`. A file's
+byte size, a database row id and a timestamp in milliseconds are `Int64`; an
+`Array` index is not.
 
 
 ## Bounds
@@ -29,7 +29,7 @@ An `Int64` is a JavaScript `BigInt`, wrapped with `BigInt.asIntN` after each
 operation that can leave the range, so every operation on one there, the
 conversions here and the arithmetic in `Basics` alike, is a `BigInt` operation:
 about 2.2 times a float's on timestamp-shaped code and 20 to 30 times an
-`Int`'s in arithmetic-heavy loops (`int64-migration.md`). Natively it is an
+`Int`'s in arithmetic-heavy loops. Natively it is an
 `int64_t`, and on the BEAM an Erlang integer wrapped to 64 bits after each
 operation, which is a bignum on the heap beyond 2^59 in magnitude. Every
 function here is O(1). Costs are per call.
@@ -39,9 +39,9 @@ function here is O(1). Costs are per call.
 
 ## Conversions
 
-`docs/arithmetic.md` A10's rule is that **arithmetic wraps and conversions
-saturate**. Widening from `Int` is exact and has one name; narrowing to `Int`
-has three, and they are the three different things a caller can mean:
+The rule is that **arithmetic wraps and conversions saturate**. Widening from
+`Int` is exact and has one name; narrowing to `Int` has three, and they are the
+three different things a caller can mean:
 
   - [toInt](#toInt) saturates -- an `Int64` above `2147483647` becomes
     `2147483647`. This is the one to reach for when the number is a quantity.
@@ -50,16 +50,15 @@ has three, and they are the three different things a caller can mean:
   - [toIntChecked](#toIntChecked) answers `Nothing` rather than either.
 
 There is deliberately no wrapping *conversion* that silently turns a large
-positive into a negative: that is the `Time` bug class D2 exists to end, and a
-caller who wants the low bits says so.
+positive into a negative: a caller who wants the low bits says so.
 
 @docs fromInt, toInt, toIntWrap, toIntChecked
 
 
 ## From another width
 
-A10's table has a conversion for every ordered pair of numeric types, and D151
-puts each one in the module of the type it **produces** -- except where that
+There is a conversion for every ordered pair of numeric types, and each one is
+in the module of the type it **produces** -- except where that
 type is `Int` or `Float`, which have no module and are reached by the `to*`
 names above. So this section is every width an `Int64` can be made from, and
 `UInt32.fromInt64` and `UInt64.fromInt64` are where an `Int64` goes.
@@ -74,7 +73,7 @@ names above. So this section is every width an `Int64` can be made from, and
 
 ## From a float
 
-A10's float-to-integer family, at this width. Each **saturates** -- a value
+The float-to-integer family, at this width. Each **saturates** -- a value
 above [maxValue](#maxValue) becomes it, one below [minValue](#minValue) becomes
 that, and a `NaN` becomes `0` -- and each is defined from `Float` only, because
 a `Float32` widens first.
@@ -83,7 +82,7 @@ The four names are the four roundings and not four narrowings, which is why
 they are not called `fromFloat`: a `Float` does not fit in an `Int64` in the way
 a `UInt32` does, and the caller has to say which integer near the value they
 mean. [Math](Math)'s `round`, `floor`, `ceiling` and `truncate` are these same
-four at `Int` (D152).
+four at `Int`.
 
 @docs round, floor, ceiling, truncate
 
@@ -98,14 +97,8 @@ import Maybe exposing (Maybe(..))
 
 {-| `-9223372036854775808`.
 
-Written as its digits since D2's flag day (`docs/m1b-int.md` §I20). It was
-`Bitwise.complement maxValue` for two milestones and for two different reasons:
-first because neither parser could carry `9223372036854775808` at all, and then
--- after §I16 widened both -- because the digits arrived at the right answer by
-wrapping twice, the literal being one past the signed width's top. `syntax.md`
-S5's rule is written now: a literal directly under a `-` is folded before it is
-range-checked and before it is lowered, so this is one value with no arithmetic
-anywhere near it.
+Written as its digits: a literal directly under a `-` is folded before it is
+range-checked, so this is one value with no arithmetic anywhere near it.
 
 It costs O(1): it is a constant.
 
@@ -297,8 +290,8 @@ maxValueAsUInt64 =
 {-| Convert to a `Float`.
 
 Total, and lossy above `2^53` -- an `Int64` has 63 bits of magnitude and a
-`Float` has 53, so a large one rounds to nearest, ties to even. A10 makes this
-the one lossy-but-total conversion with no `*Wrap` sibling: there is no
+`Float` has 53, so a large one rounds to nearest, ties to even. This is the one
+lossy-but-total conversion with no `*Wrap` sibling: there is no
 finite answer it could saturate at, because it always has one.
 
     Int64.toFloat (Int64.fromInt 42) == 42.0

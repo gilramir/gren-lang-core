@@ -8,15 +8,14 @@ no import at all.
 
 **When to use one.** For data that is single precision on the other side of an
 interface -- a vertex buffer, an audio sample, a protobuf `float` -- and not to
-compute in. `docs/arithmetic.md` A8 makes every operation round to single
-precision, which on JavaScript is a `Math.fround` after every one of them, so a
+compute in. Every operation rounds to single precision, which on JavaScript
+is a `Math.fround` after every one of them, so a
 `Float32` is slower than a `Float` and less accurate on purpose.
 
 This module has no `minValue` and no `maxValue`, and the omission is
 deliberate: a float has three different candidates for "smallest" -- the most
 negative finite value, the smallest positive normal and the smallest positive
-subnormal -- and naming one of them `minValue` would be a trap. `docs/m1b-ryu.md`
-is where the family of float constants belongs, beside the digits.
+subnormal -- and naming one of them `minValue` would be a trap.
 
 ## Costs
 
@@ -33,8 +32,8 @@ per call.
 
 [Math.toBits](Math#toBits)'s pair at single precision: one sign bit, eight of
 exponent, twenty-three of mantissa, as a `UInt32`. Both directions live here
-rather than one of them in [UInt32](UInt32), for D155's reason -- a
-reinterpretation changes no value, so it is one operation and not two
+rather than one of them in [UInt32](UInt32), because a reinterpretation
+changes no value, so it is one operation and not two
 conversions.
 
 @docs toBits, fromBits
@@ -47,7 +46,8 @@ import Basics exposing (Float, Float32, UInt32)
 {-| Round a `Float` to single precision.
 
 Total: a value too large for a `Float32` becomes an infinity, which is what
-IEEE rounding does and is not the saturation A10 gives an integer conversion.
+IEEE rounding does and is not the saturation an integer conversion gives.
+
 
     Float32.toFloat (Float32.fromFloat 0.5) == 0.5
 

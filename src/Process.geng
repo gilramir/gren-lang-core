@@ -46,7 +46,7 @@ import Task exposing (Task)
 
 
 {-| A light-weight process that runs concurrently. You can use `spawn` to
-get a bunch of different tasks running in different processes. The Gren runtime
+get a bunch of different tasks running in different processes. The Geng runtime
 will interleave their progress. So if a task is taking too long, we will pause
 it at an `andThen` and switch over to other stuff.
 
@@ -55,10 +55,9 @@ different sequences and _parallelism_ which means running different
 sequences at the exact same time. For example, a
 [time-sharing system](https://en.wikipedia.org/wiki/Time-sharing) is definitely
 concurrent, but not necessarily parallel. So even though JS runs within a
-single OS-level thread, Gren can still run things concurrently.
+single OS-level thread, Geng can still run things concurrently.
 
-The runtime builds a process, so `Id` has no constructor that Geng can reach. It was `Platform.ProcessId` until `Platform` was deleted
-(`m1b-source.md` §SO19).
+The runtime builds a process, so `Id` has no constructor that Geng can reach. It was `Platform.ProcessId` until `Platform` was deleted.
 
 -}
 type Id
@@ -120,7 +119,7 @@ kill : Id -> Task x {}
 
 
 {-| A count of the work this program has done so far, for measuring how a
-function's work grows (geng-lang `m3-cost.md` D754). On the BEAM it is the
+function's work grows. On the BEAM it is the
 reductions the runtime has counted, which repeat from run to run; natively and
 on JavaScript it is the CPU time the process has used, in microseconds, which
 other programs on the machine do not add to as they add to the wall clock. In

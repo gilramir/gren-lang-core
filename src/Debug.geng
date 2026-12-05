@@ -3,9 +3,9 @@ module Debug exposing (log, todo)
 {-| This module can be useful while _developing_ an application. It is not
 available for use in packages or production.
 
-`toString` used to live here and is gone: `inspect` replaced it (D16), and
-unlike this module `inspect` is total, pure, pinned (`docs/representation.md`
-R5) and available in packages and in optimized builds. It is a default import,
+`toString` used to live here and is gone: `inspect` replaced it, and unlike
+this module `inspect` is total, pure, the same on every backend and available
+in packages and in optimized builds. It is a default import,
 so there is nothing to write to reach it.
 
 @docs log, todo
@@ -26,19 +26,18 @@ import String exposing (String)
 It is often possible to sprinkle this around to see if values are what you
 expect. It is kind of old-school to do it this way, but it works!
 
-**Note:** This is not available with `gren make --optimize`, for the reason
-`syntax.md` S8 gives: it is an impure function typed as a pure one, so the
+**Note:** This is not available with `geng make --optimize`, because it is an
+impure function typed as a pure one, so the
 optimizer would be free to hoist it out of a loop, run it once instead of a
 thousand times, or delete it — which is to say it would stop working in exactly
 the situations you reach for it. It is a barrier no Core pass may move, and
 that is affordable only because it cannot appear in a package or a release
 build.
 
-**Note:** the value has to be `Inspect`able (D158). That is what makes the line
-this prints the same on every backend — it is `inspect`'s, so
-`docs/representation.md` R5 pins it — and it is what keeps a backend from having
-to carry a second printer that knows how a `Dict` is built (`core.md` C13's
-`debug_log` is handed the finished string). The cost is that you cannot log a
+**Note:** the value has to be `Inspect`able. That is what makes the line this
+prints the same on every backend — it is `inspect`'s — and it is what keeps a
+backend from having to carry a second printer that knows how a `Dict` is
+built. The cost is that you cannot log a
 function, a `Task`, or an abstract type whose author wrote no instance.
 
 It costs what `inspect` of the value costs, which grows with the size of its
@@ -74,15 +73,15 @@ completed a case expression, it may make sense to do this:
         _ ->
           Debug.todo "handle Captain and Seagull"
 
-The Gren compiler recognizes each `Debug.todo` so if you run into it, you get
+The Geng compiler recognizes each `Debug.todo` so if you run into it, you get
 an **uncatchable runtime exception** that includes the module name and line
 number.
 
-**Note:** This is not available with `gren make --optimize` or packages. The
+**Note:** This is not available with `geng make --optimize` or packages. The
 idea is that a `todo` can be useful during development, but uncatchable runtime
 exceptions should not appear in the resulting applications.
 
-**Note:** For the equivalent of try/catch error handling in Gren, use modules
+**Note:** For the equivalent of try/catch error handling in Geng, use modules
 like [`Maybe`](#Maybe) and [`Result`](#Result) which guarantee that no error
 goes unhandled!
 

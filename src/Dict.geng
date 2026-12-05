@@ -25,7 +25,7 @@ is a red-black tree of records, `{ color, key, value, left, right }`, with no
 stored size, and it is the same Geng code on every target, so each cost here is
 the same on all three. A loop that threads one dictionary through `set`,
 `update`, `updateWithDefault` or `remove` and keeps no older version writes the
-tree in place on JavaScript and natively (D579), which changes the constant and
+tree in place on JavaScript and natively, which changes the constant and
 not the growth; on the BEAM each change copies its path. Two different `String`
 keys on JavaScript are both scanned whole for a surrogate before they are
 ordered, unless both are Latin-1, where natively and on the BEAM a comparison
@@ -1327,7 +1327,8 @@ merge leftStep bothStep rightStep leftDict rightDict initialResult =
 
 
 {-| The entries in key order, built through the transient: `Array.pushLast`
-copies, so a fold over it is quadratic (`docs/m1b-str.md` §T21.1, D163).
+copies, so a fold over it is quadratic.
+
 -}
 toKeyValues : Dict k v -> Array { key : k, value : v }
 toKeyValues dict =
@@ -1356,6 +1357,10 @@ toKeyValues dict =
 -- built trees only ever asks whether two elements are the same.
 
 
+{-| Equal when the two hold the same keys with equal values, however they were
+built: two dictionaries that had the same entries inserted in different
+orders are equal.
+-}
 instance (Eq k, Eq v) => Eq (Dict k v) where
     eq a b =
         -- The sizes first, which costs the smaller one (D752).
@@ -1369,6 +1374,9 @@ instance (Eq k, Eq v) => Eq (Dict k v) where
 -- owns the type, exactly as `classes.md` §2.5 asks (`m1b-classes.md` §G43).
 
 
+{-| `Dict { "a" = 1, "b" = 2 }`: the entries in key order, each key
+rendered by its own instance.
+-}
 instance (Inspect k, Inspect v) => Inspect (Dict k v) where
     inspect dict =
         Inspect.ctor

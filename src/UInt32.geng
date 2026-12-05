@@ -17,9 +17,8 @@ a `UInt32` with no import at all.
 **When to use one.** For a value that is a bit pattern rather than a quantity:
 a hash, a PCG generator's state, a protobuf `fixed32`, four colour channels
 packed into a word. Arithmetic wraps at `2^32` the way an `Int`'s wraps at
-`2^31` (`docs/arithmetic.md` A6), both right shifts are the logical one, and
-`//` and `divFloor` are the same division because there is no sign for them to
-disagree about (A11).
+`2^31`, both right shifts are the logical one, and `//` and `divFloor` are the
+same division because there is no sign for them to disagree about.
 
 
 ## Bounds
@@ -48,18 +47,17 @@ it.
 An `Int` holds 31 bits of magnitude and a `UInt32` holds 32, so the only
 `UInt32` an `Int` cannot hold is one above `2147483647`.
 
-**`shiftRightZfBy 0` is not this conversion**, and in Gren before this type
-existed it was the thing people reached for. It produced a value typed `Int`
-that no 32-bit signed integer can hold; `core`'s own `Random` was built on it
-(`docs/m1b-int.md` §I12.4). [toIntWrap](#toIntWrap) is what it was standing in
-for, read in the other direction.
+**`shiftRightZfBy 0` is not this conversion**, though in Gren, which has no
+such type, it is the thing people reach for. It produces a value typed `Int`
+that no 32-bit signed integer can hold. [toIntWrap](#toIntWrap) is what it was
+standing in for, read in the other direction.
 
 @docs toInt, toIntWrap, toIntChecked
 
 
 ## From another width
 
-D151 puts a conversion in the module of the type it **produces**, so this is
+A conversion is in the module of the type it **produces**, so this is
 every width a `UInt32` can be made from; a `UInt32` goes to another width
 through [Int64.fromUInt32](Int64#fromUInt32) and
 [UInt64.fromUInt32](UInt64#fromUInt32), which are both exact and have one name
@@ -76,10 +74,10 @@ each.
 
 ## From a float
 
-A10's float-to-integer family, at this width: each **saturates** at
+The float-to-integer family, at this width: each **saturates** at
 [minValue](#minValue) and [maxValue](#maxValue), a `NaN` is `0`, and each takes
 a `Float` only, a `Float32` widening first. [Math](Math)'s four of these names
-are the same operations at `Int` (D152).
+are the same operations at `Int`.
 
 @docs round, floor, ceiling, truncate
 

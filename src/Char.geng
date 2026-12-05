@@ -291,7 +291,7 @@ isHexDigit char =
 
     toCode '😃' == 0x0001F603
 
-A `Char` *is* its code point (C8), so this is the identity on every backend and
+A `Char` *is* its code point, so this is the identity on every backend and
 is the primitive itself rather than a wrapper around one.
 
 It costs O(1), being the identity on every target.
@@ -381,11 +381,13 @@ codeToCharPrim : Int -> Char
 -- `m1b-str.md` §T12 is where that box went.
 
 
+{-| Equal when the two code points are. -}
 instance Eq Char where
     eq a b =
         toCode a == toCode b
 
 
+{-| Code point order. -}
 instance Ord Char where
     compare a b =
         compare (toCode a) (toCode b)

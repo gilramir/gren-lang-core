@@ -24,10 +24,10 @@ for a 64-bit bit pattern and not for a loop counter.
 A `UInt64` is a JavaScript `BigInt`, wrapped with `BigInt.asUintN` after each
 operation that can leave the range, so every operation on one there is a
 `BigInt` operation, at `Int64`'s cost: about 2.2 times a float's on
-timestamp-shaped code and 20 to 30 times an `Int`'s in arithmetic-heavy loops
-(`int64-migration.md`). Natively it is a `uint64_t`, and on the BEAM an Erlang
-integer masked to 64 bits after each operation, which is a bignum on the heap
-from 2^59 up. Every function here is O(1). Costs are per call.
+timestamp-shaped code and 20 to 30 times an `Int`'s in arithmetic-heavy loops.
+Natively it is a `uint64_t`, and on the BEAM an Erlang integer masked to 64
+bits after each operation, which is a bignum on the heap from 2^59 up. Every
+function here is O(1). Costs are per call.
 
 @docs minValue, maxValue
 
@@ -44,7 +44,7 @@ from 2^59 up. Every function here is O(1). Costs are per call.
 
 ## From another width
 
-D151 puts a conversion in the module of the type it **produces**, so this is
+A conversion lives in the module of the type it **produces**, so this is
 every width a `UInt64` can be made from; a `UInt64` leaves through
 [UInt32.fromUInt64](UInt32#fromUInt64) and
 [Int64.fromUInt64](Int64#fromUInt64), both of which narrow and so carry the
@@ -60,10 +60,10 @@ three names.
 
 ## From a float
 
-A10's float-to-integer family, at this width: each **saturates** at
+The float-to-integer family, at this width: each **saturates** at
 [minValue](#minValue) and [maxValue](#maxValue), a `NaN` is `0`, and each takes
 a `Float` only, a `Float32` widening first. [Math](Math)'s four of these names
-are the same operations at `Int` (D152).
+are the same operations at `Int`.
 
 This is the one width whose range a `Float` cannot cover. Above `2^53` the
 doubles are further apart than the integers -- by `2^63` they are 2048 apart --
@@ -96,12 +96,8 @@ minValue =
 
 {-| `18446744073709551615`.
 
-Digits, and it was `Bitwise.complement 0` until §I16 of `docs/m1b-int.md`: a
-literal used to be carried through canonicalization as a machine `Int`, which
-stops one decimal short of every `UInt64` above `2^63 - 1`. Both of D86's
-parsers carry one exactly now.
-
-It costs O(1): it is a constant.
+It costs
+ O(1): it is a constant.
 
 -}
 maxValue : UInt64

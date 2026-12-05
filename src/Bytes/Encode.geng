@@ -84,8 +84,7 @@ type alias WithEndian a =
 
 Bytes longer than 2^31 − 1, which no `Bytes` can be, end the program with a
 message naming the limit, as running out of memory would;
-[`encodeChecked`](#encodeChecked) answers `Nothing` instead (geng-lang
-`m4-refine.md` §RF32, D863).
+[`encodeChecked`](#encodeChecked) answers `Nothing` instead.
 
 The `encode` function is designed to minimize allocation. It figures out the
 exact length necessary to fit everything in `Bytes` and then generate that
@@ -151,12 +150,11 @@ encodeChecked encoder =
 
 {-| Encode an `Int8` in one byte.
 
-The 8- and 16-bit encoders take the type of their width rather than an `Int`
-(D342), because an `Int` has values they cannot write: until D348
-`unsignedInt8 300` wrote `44` and said nothing, which is the defect
-`unsignedInt32` had until 2026-09-13 at the two narrower widths. A number that
-is already in an `Int` is `Int8.fromInt` away, which saturates, or
-`Int8.fromIntWrap`, which keeps the low bits as this used to.
+The 8- and 16-bit encoders take the type of their width rather than an `Int`,
+because an `Int` has values they cannot write: an `unsignedInt8` taking an
+`Int` would have to write `300` as `44` and say nothing. A number that is
+already in an `Int` is `Int8.fromInt` away, which saturates, or
+`Int8.fromIntWrap`, which keeps the low bits.
 
 It costs O(1).
 
@@ -208,8 +206,8 @@ unsignedInt16 e n =
 
 {-| Encode a `UInt32` in four bytes.
 
-It takes a `UInt32` rather than an `Int` because an `Int` is 32 bits and signed
-(D2), so half of the range this writes is not an `Int` at all. A bit pattern
+It takes a `UInt32` rather than an `Int` because an `Int` is 32 bits and
+signed, so half of the range this writes is not an `Int` at all. A bit pattern
 that is already in an `Int` is `UInt32.fromIntWrap` away.
 
 It costs O(1).
@@ -461,7 +459,7 @@ getLength builder =
 
 {-| The widths added up, or -1 once the sum would pass the largest `Int` or
 an item's width is -1 itself. The test is a subtraction, which cannot wrap
-where a sum can (D863).
+where a sum can.
 -}
 getLengths : Int -> Array Encoder -> Int
 getLengths length builders =
@@ -486,7 +484,7 @@ getLengths length builders =
 
 {-| `Bytes.Transient.new` without its requirement: a width below 0 stands for
 one past 2^31 − 1, and the primitive ends the program with a message naming
-the limit (D863).
+the limit.
 -}
 @prim("bt_new")
 primNewOrCrash : (n : Int) -> (r : Transient where Bytes.Transient.length r == n)
