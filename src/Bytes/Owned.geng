@@ -51,6 +51,7 @@ import Array.Builder exposing (Builder)
 import Array.Transient as T
 import Basics exposing (..)
 import Bytes exposing (Bytes)
+import Inspect exposing (Inspect)
 import Maybe exposing (Maybe(..))
 
 
@@ -218,3 +219,15 @@ primTakeFirst : (taken o : Owned) -> (n : Int where 0 <= n && n <= Bytes.Owned.l
 
 @prim("bo_to_bytes")
 primToBytes : (o : Owned) -> (r : Bytes where Bytes.length r == Bytes.Owned.length o)
+
+
+-- Owned bytes are written as the `Bytes` they hold, after `Owned`:
+-- `Owned (Bytes [104, 105])` (Dnene91, R5). Here, since
+-- `Inspect` cannot import this module: `Bytes.Owned` imports `Bytes`, which
+-- imports `Inspect`. 
+instance Inspect Owned where
+    inspect o =
+        Inspect.ctor "Owned" [ Inspect.arg (inspect (toBytes o)) ]
+
+    inspectAnnotation _ =
+        Inspect.none

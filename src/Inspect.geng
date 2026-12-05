@@ -54,6 +54,8 @@ are.
 -}
 
 import Array exposing (Array)
+import Array.Builder
+import Array.Transient exposing (Transient)
 import Basics exposing (..)
 import BigInt
 import Bitwise
@@ -642,6 +644,20 @@ array on its own is `[]`, annotated or not: there is no number in it to
 misread.
 
 -}
+-- A builder (`Array.Builder.Builder` is `Array.Transient.Transient`) is
+-- written as its elements are, as an array, after `Builder`:
+-- `Builder [1, 2]`, `Builder ([1, 2] : Array UInt8)` (Dnene91, R5). It is
+-- read through `Array.Builder.slice`, so nothing is written in place; as
+-- every class method, `inspect` takes its argument, so a builder still in use
+-- is inspected through a copy. 
+instance Inspect a => Inspect (Transient a) where
+    inspect t =
+        ctor "Builder" [ arg (inspect (Array.Builder.slice 0 (Array.Builder.length t) t)) ]
+
+    inspectAnnotation _ =
+        none
+
+
 instance Inspect a => Inspect (Array a) where
     inspect xs =
         if Array.isEmpty xs then
