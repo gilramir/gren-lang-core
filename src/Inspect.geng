@@ -660,17 +660,6 @@ instance (Inspect error, Inspect value) => Inspect (Result error value) where
         Nothing
 
 
-{-| `[1, 2, 3]` and `[]`. An element is **not** parenthesized, because a
-bracket already delimits it.
-
-An array whose element type has a width is annotated once, at the
-outermost array whose type has one, and everything inside it is bare --
-`([[], [1, 2]] : Array (Array UInt8))`. The width is read from the element
-**type** through `Proxy`, so an empty inner array is no obstacle. An empty
-array on its own is `[]`, annotated or not: there is no number in it to
-misread.
-
--}
 -- `Array.Builder.Builder` is `Array.Transient.Transient`.
 {-| A builder is written as its elements are, as an array, after `Builder`:
 `Builder [1, 2]`, `Builder ([1, 2] : Array UInt8)`. It is read through
@@ -686,6 +675,17 @@ instance Inspect a => Inspect (Transient a) where
         none
 
 
+{-| `[1, 2, 3]` and `[]`. An element is **not** parenthesized, because a
+bracket already delimits it.
+
+An array whose element type has a width is annotated once, at the
+outermost array whose type has one, and everything inside it is bare --
+`([[], [1, 2]] : Array (Array UInt8))`. The width is read from the element
+**type** through `Proxy`, so an empty inner array is no obstacle. An empty
+array on its own is `[]`, annotated or not: there is no number in it to
+misread.
+
+-}
 instance Inspect a => Inspect (Array a) where
     inspect xs =
         if Array.isEmpty xs then
