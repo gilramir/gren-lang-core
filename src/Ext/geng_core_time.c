@@ -43,7 +43,12 @@ geng_cancel geng_core_time_every(double interval, void *source, void *build, voi
     t->build = build;
     t->adapter = adapter;
     t->stopped = 0;
+    /* Set before the call, which allocates: a collection there scans the
+     * ticker, its env, by its header (geng-lang Dnene92); and after it, the
+     * ticker may be old. */
+    t->timer = NULL;
     t->timer = geng_timer_start(t->interval, tick, t);
+    geng_write_barrier(t, &t->timer, t->timer);
     geng_succeed(wait, geng_slot_P(t));
     return (geng_cancel) {0};
 }
