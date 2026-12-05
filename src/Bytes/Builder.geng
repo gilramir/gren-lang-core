@@ -8,14 +8,13 @@ module Bytes.Builder exposing
     , toBytes
     )
 
-{-| `Bytes` built a byte at a time, in place (geng-lang `m4-puritty.md`
-D1050).
+{-| `Bytes` built a byte at a time, in place.
 
 A `Builder` is a buffer of bytes and the count of them written, over the
-transient `Bytes.Encode` writes into (D233), which `core` keeps to itself.
+transient `Bytes.Encode` writes into, which `core` keeps to itself.
 It is opaque, as an `Array.Builder` is: only this module makes one, so its
-count is always the bytes written (geng-lang `m4-refine-next.md` RX6).
-A builder is used at most once, as an `Array.Builder` is (D963): each call
+count is always the bytes written.
+A builder is used at most once, as an `Array.Builder` is: each call
 gives it up and answers the builder to use next, and the compiler refuses
 a program that uses one again.
 
@@ -205,7 +204,8 @@ toBytes (Builder b) =
 {-| The builder with room for `n` more bytes: as it is when it has it, else
 its bytes copied into a buffer twice the size it needs, at most 2^31 − 1;
 a builder that would pass that ends the program with a message naming the
-limit, as `Bytes.flatten` does (D863). Its tests are on locals and written
+limit, as `Bytes.flatten` does. Its tests are on locals and written
+
 not to wrap, so that the checker proves each of them. -}
 roomFor : Int -> (taken b : State) -> State
 roomFor n b =

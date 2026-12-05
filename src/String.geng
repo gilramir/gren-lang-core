@@ -79,11 +79,12 @@ along a string on every target.
 
 ## Sized Integer Conversions
 
-D2's three sized integer types render their decimal digits here rather than
-through [fromInt](#fromInt), because none of them fits in an `Int`: a `UInt32`
-runs to `4294967295` and the two 64-bit widths run far past that. These are
-what [Inspect](Inspect#Inspect) writes R5's `(42 : Int64)` over, and what a program
-that wants the digits without the annotation calls directly.
+The three sized integer types `Int64`, `UInt32` and `UInt64` render their
+decimal digits here rather than through [fromInt](#fromInt), because none of
+them fits in an `Int`: a `UInt32` runs to `4294967295` and the two 64-bit widths
+run far past that. These are the digits [Inspect](Inspect#Inspect) writes in
+`(42 : Int64)`, and what a program that wants the digits without the annotation
+calls directly.
 
 @docs fromInt64, fromUInt32, fromUInt64
 
@@ -181,7 +182,7 @@ characters with different widths.
 [u]: https://en.wikipedia.org/wiki/Unicode
 
 **Note:** JavaScript lets you use double quotes and single quotes interchangably.
-This is not true in Gren. You must use double quotes for a `String`, and you must
+This is not true in Geng. You must use double quotes for a `String`, and you must
 use single quotes for a [`Char`](Char#Char).
 
 -}
@@ -247,7 +248,7 @@ repeat n chunk =
 
 {-| Doubling, so that `repeat n` is O(log n) appends rather than n. The chunk
 is not doubled past the last bit of `n`, where it would be a string twice the
-result's length that nothing reads (geng-lang `m3-closeout.md` §CL18).
+result's length that nothing reads.
 -}
 repeatHelp : Int -> String -> String -> String
 repeatHelp n chunk acc =
@@ -343,7 +344,7 @@ It costs O(n) in the length of the string: the host's `split` on JavaScript,
 being the length of the separator.
 
 With a separator, the result is never empty, so its first and last pieces
-are always there (geng-lang `m4-refine-t1.md` TO28, Dnene58). An empty
+are always there. An empty
 separator gives a piece per character, none for an empty string.
 
 -}
@@ -404,8 +405,7 @@ A string with no words in it — empty, or nothing but whitespace — has no wor
 in it: `words "" == []`.
 
 Whitespace here is Unicode's `White_Space` property at the version
-[`Unicode.version`](Unicode#version) names, and not the host's idea of it
-(`docs/unicode.md` U2).
+[`Unicode.version`](Unicode#version) names, and not the host's idea of it.
 
 It costs O(n), one whitespace lookup a character.
 
@@ -843,7 +843,7 @@ Full, non-locale case mapping at the version
 [`Unicode.version`](Unicode#version) names: a character may uppercase to more
 than one character, as `\u{00DF}` does, so the result is not always as long as
 the argument. It is not the host's mapping, and it is the same mapping on every
-backend (`docs/unicode.md` U2).
+backend.
 
 The *conditional* mappings are not applied, because they depend on a locale or
 on the surrounding text and `core` has no notion of either. The one that is
@@ -970,7 +970,7 @@ padRight n char string =
 Whitespace is Unicode's `White_Space` property at the version
 [`Unicode.version`](Unicode#version) names — 25 codepoints, and the same 25 on
 every backend. It is *not* the host's: ECMAScript trims U+FEFF, which is not
-`White_Space`, and does not trim U+0085, which is (`docs/unicode.md` U2).
+`White_Space`, and does not trim U+0085, which is.
 
 It costs O(w) in the w characters of whitespace it removes, one
 [`popFirst`](#popFirst) or [`popLast`](#popLast) each, plus the one-time
@@ -1195,10 +1195,9 @@ fromInt64 n =
 
 {-| The decimal digits of a **non-positive** `Int64`, without a sign.
 
-Counting down rather than up is not a flourish: A6 makes `negate` at
-`Int64.minValue` answer `Int64.minValue`, so a loop that normalized to the
-positive side would be wrong at exactly one value -- the one a test reaches
-last, and the one D2 exists to stop being wrong about.
+Counting down rather than up is not a flourish: `negate` at `Int64.minValue`
+answers `Int64.minValue`, so a loop that normalized to the positive side would
+be wrong at exactly one value -- the one a test reaches last.
 
 -}
 int64Digits : Int64 -> String
@@ -1309,7 +1308,7 @@ toFloat string =
 {-| The strings `toFloat` reads, which are what the kernel's `+s` read once
 whitespace and the `0x`, `0b` and `0o` prefixes were refused: an optional sign,
 then `Infinity`, or digits with an optional point and fraction (either side of
-the point may be empty but not both), then an optional exponent (D210).
+the point may be empty but not both), then an optional exponent.
 -}
 isDecimal : String -> Bool
 isDecimal string =
@@ -1395,13 +1394,13 @@ skipDigits string end o =
     String.fromFloat 1.0e21 == "1.0e21"
 
 The result is the **shortest decimal that reads back as the same `Float`**, laid
-out the way `docs/representation.md` R5 pins it: always at least one digit on
+out this way: always at least one digit on
 each side of the point, and scientific notation — written `1.0e21`, with no `+`
 — when the decimal exponent is below -6 or above 20. A `Float` therefore always
 looks like one, which `String.fromInt` of the same number does not.
 
 `nan`, the infinities and the sign of `-0.0` are the one place this differs from
-[`inspect`](Inspect#Inspect), and deliberately (R5): what `fromFloat` writes has
+[`inspect`](Inspect#Inspect), and deliberately: what `fromFloat` writes has
 to be what [`toFloat`](#toFloat) reads, and `inspect` answers to a format instead.
 
 It costs O(1); the shortest digits come from the host on JavaScript and from
@@ -1451,12 +1450,11 @@ fromFloat number =
 {-| The shortest digits that read back as `number`, and the decimal exponent of
 the first of them, as `<digits>e<exponent>`: `1.5e-7` is `15e-7`, `1.0e21` is
 `1e21`. No sign, no point, no trailing zero; `number` is finite and not zero,
-and its sign is ignored (D328, `docs/m1b-ryu.md` §Y16).
+and its sign is ignored.
 
 The body is the portable implementation, Ryu's `decimal`, and it is what every
 backend without a `js` row compiles. On JavaScript the host's
-`toExponential()` answers the same digits, which §Y16.2 checked and the
-`geng-hs-bodies` target keeps checking, at about a seventh of the cost.
+`toExponential()` answers the same digits, at about a seventh of the cost.
 -}
 @externPure(js, "String", "shortestDigits")
 @externPure(erlang, "geng_core_string", "shortest_digits")
@@ -1478,7 +1476,7 @@ shortestDigits number =
 
     String.fromFloat32 (0.1 : Float32) == "0.1"
 
-[`fromFloat`](#fromFloat) at the other width, and the same R5 layout over the
+[`fromFloat`](#fromFloat) at the other width, and the same layout over the
 same thresholds -- what differs is the digits, which are the shortest that read
 back **as a single**. That is not the same set as the double's and the second
 line above is why: `(0.1 : Float32)` is not the `Float` `0.1`, it is the binary32 nearest
@@ -1491,10 +1489,9 @@ like one -- [`toFloat`](#toFloat) and then
 [`Float32.fromFloat`](Float32#fromFloat) -- **is not always its inverse**. That
 pair rounds twice, decimal to a `Float` and `Float` to a `Float32`, and what
 this function writes is the shortest decimal that rounds **once** onto the value,
-which is what R5 pins and what a `strtof` does. The two disagree at exactly one
-`Float32` in the whole 2^32 -- `7.038531e-26`, at either sign -- where the round
-trip lands on the neighbour instead (`docs/m1b-ryu.md` §Y14.6, which counted
-them, and where the fix is a `String.toFloat32` that rounds once).
+which is what a `strtof` does. The two disagree at exactly one `Float32` in the
+whole 2^32 -- `7.038531e-26`, at either sign -- where the round trip lands on
+the neighbour instead.
 
 It costs O(1), with the shortest digits from Ryu, written in Geng, on every
 target.
@@ -1550,8 +1547,8 @@ fromFloat32 number =
 
 {-| `sign`, the significant digits, and the exponent of the first of them.
 
-R5's thresholds, and §Y3 is why they are these numbers: they are JavaScript's,
-which is where every expectation already written came from.
+The thresholds are JavaScript's, which is where every expectation already
+written came from.
 -}
 place : String -> String -> Int -> String
 place sign digits exponent =
@@ -2031,9 +2028,8 @@ primCmp : String -> String -> Int
 
 {-| The offset just past the last character: never negative, and 0 exactly
 for the empty string, on every target (JavaScript's UTF-16 units, the BEAM's
-and native's bytes). Trusted, as a primitive's refinements are (D847); it is
-what `popFirst` and `popLast` prove their promise from (geng-lang
-`stdlib-refinements.md` §SR7).
+and native's bytes). Trusted, as a primitive's refinements are; it is what
+`popFirst` and `popLast` prove their promise from.
 -}
 @prim("str_end")
 primEnd : (s : String) -> (r : Int where 0 <= r && 0 <= String.count s && (r == 0) == (String.count s == 0))
@@ -2053,7 +2049,8 @@ primFindLast : String -> String -> Int -> Int
 
 {-| The codepoint index of an offset into `s` that `primFind` or
 `primFindLast` answered: at a codepoint's boundary and within the string, so
-the index is from 0 to its count (geng-lang `m4-refine-wrap.md` §WR53). An
+the index is from 0 to its count. An
+
 offset past the end is not one this is called with.
 -}
 @prim("str_offset_to_index")

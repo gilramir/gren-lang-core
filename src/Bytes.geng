@@ -151,8 +151,7 @@ included.
 
 Unlike [`Array.get`](Array#get), a negative index does not count from the end:
 that rule takes `get` past what the native inliner opens, and a byte read in a
-loop then allocates a `Just` a byte (geng-lang `m3-bytes-access.md` D543).
-[`slice`](#slice) keeps it.
+loop then allocates a `Just` a byte. [`slice`](#slice) keeps it.
 
 It costs O(1).
 
@@ -195,7 +194,7 @@ end. A `from` below 0 starts at 0, and a `stop` past the end stops there, as
     spanWithin 0x30 0x39 4 10 (fromString "2026-11-09") == 4
 
 It costs O(n) for the n bytes it reads. Natively it compares 16 bytes at a
-time where the machine can (geng-lang `m3-bytes-access.md` §BA19).
+time where the machine can.
 
 -}
 spanWithin : Int -> Int -> (from : Int) -> (stop : Int) -> (bytes : Bytes) -> (r : Int where from <= r && (r == from || (r <= stop && r <= Bytes.length bytes)))
@@ -248,8 +247,7 @@ toArray bytes =
 
 
 {-| A loop of its own rather than `Array.initialize`, whose callback's index
-nothing refines, since `initialize`'s offset can wrap it (geng-lang
-`m4-refine.md` §RF27).
+nothing refines, since `initialize`'s offset can wrap it.
 -}
 toArrayFrom : Bytes -> Int -> Int -> (taken builder : Array.Builder.Builder Int) -> Array Int
 toArrayFrom bytes count index builder =
@@ -396,8 +394,8 @@ refuses too: one below 0 or past `0x10FFFF`, or a surrogate, `0xD800 ..
     fromCodePoints [ 0x48, 0xD800, -1 ] == Err 1
 
 It costs O(n), two passes over the array, and makes no `Char` or `String` on
-the way (geng-lang `m4-puritty.md` D905). `Bytes` longer than 2^31 − 1 end
-the program with a message naming the limit, as [`flatten`](#flatten)'s do.
+the way. `Bytes` longer than 2^31 − 1 end the program with a message naming
+the limit, as [`flatten`](#flatten)'s do.
 
 -}
 fromCodePoints : Array Int -> Result Int Bytes
@@ -427,7 +425,7 @@ With [`Array.Builder`](Array-Builder) it makes `Bytes` a piece at a time: push
 each byte onto a `Builder UInt8`, which grows in place, then make the `Bytes`
 once from its array.
 
-It costs O(n), one copy (geng-lang `m4-puritty.md` D1018).
+It costs O(n), one copy.
 
 -}
 fromUInt8s : Array UInt8 -> Bytes
@@ -490,7 +488,7 @@ utf8Width codePoint =
 {-| Each code point written at its offset, `utf8SizeFrom` having found every
 one a scalar value. Each is tested against what is left of the transient,
 which the size `fromCodePoints` makes it with always passes, so that the
-checker proves every write (D863).
+checker proves every write.
 -}
 utf8From : (codePoints : Array Int) -> (count : Int where count == Array.length codePoints) -> (index : Nat) -> (offset : Nat) -> (taken transient : Transient) -> (size : Int where size == Bytes.Transient.length transient) -> Transient
 utf8From codePoints count index offset transient size =
@@ -606,7 +604,7 @@ Each replacement is three bytes where it stands for as few as one, so the
 `String` can be longer than the `Bytes`. One longer than 2^31 − 1 bytes, which
 no `String` can be, ends the program with a message naming the limit, as
 running out of memory would; [`toStringLossyChecked`](#toStringLossyChecked)
-answers `Nothing` instead (geng-lang `m4-refine.md` §RF32, D863).
+answers `Nothing` instead.
 
 It costs O(n).
 
@@ -649,7 +647,7 @@ A `String` longer than 2^31 − 1 bytes, which no `String` can be, is past
 with a message naming the limit, as running out of memory would;
 [`toHexStringChecked`](#toHexStringChecked) answers `Nothing` instead, and
 [`toHexStringProven`](#toHexStringProven) is for `Bytes` the checker knows are short
-enough (geng-lang `m4-refine.md` §RF32, D863).
+enough.
 
 It costs O(n).
 
@@ -746,7 +744,7 @@ hexSize padding count =
 `spaced` and it is not the first byte. Hex digits and the space are ASCII, so
 the bytes written are UTF-8. Each write is tested against the transient's
 length, which the size `hexSize` gives it always passes, so that the
-checker proves every write (D863).
+checker proves every write.
 -}
 hexFrom : (bytes : Bytes) -> (count : Int where count == Bytes.length bytes) -> Bool -> (index : Nat) -> (offset : Nat) -> (taken transient : Transient) -> (size : Int where size == Bytes.Transient.length transient) -> Transient
 hexFrom bytes count spaced index offset transient size =
@@ -783,8 +781,8 @@ hexDigit digit =
 
 
 {-| The pieces of the repaired bytes: each run that is UTF-8 as a slice, and
-U+FFFD's three bytes for each maximal subpart between two (geng-lang
-`m3-os.md` D547). `start` is where the current run began.
+U+FFFD's three bytes for each maximal subpart between two. `start` is where
+the current run began.
 -}
 lossyFrom : (bytes : Bytes) -> (count : Int where count == Bytes.length bytes) -> (start : Int where 0 <= start && start <= index) -> (index : Int where index <= count) -> (taken found : Array.Builder.Builder Bytes) -> Array Bytes
 lossyFrom bytes count start index found =
@@ -911,8 +909,7 @@ byteAt bytes index =
 
 A `Bytes` longer than 2^31 − 1, which no `Bytes` can be, ends the program with
 a message naming the limit, as running out of memory would;
-[`flattenChecked`](#flattenChecked) answers `Nothing` instead (geng-lang
-`m4-refine.md` §RF32, D863).
+[`flattenChecked`](#flattenChecked) answers `Nothing` instead.
 
 It costs O(n) in the total length, copying every piece, so `flatten [ acc,
 piece ]` in a loop is quadratic; to append bytes a piece at a time, collect the
@@ -973,9 +970,9 @@ totalFrom pieces count index sum =
 
 {-| Each piece copied in at its offset. A loop rather than a fold, so that the
 transient and the offset travel as two arguments and not as a record built
-for every piece (geng-lang `m3-bytes-access.md` §BA9). Each piece is tested
-against what is left of the transient, which the total `flatten` makes it with
-always passes, so that the checker proves every write (D863).
+for every piece. Each piece is tested against what is left of the transient,
+which the total `flatten` makes it with always passes, so that the checker
+proves every write.
 -}
 flattenFrom : (pieces : Array Bytes) -> (count : Int where count == Array.length pieces) -> (index : Nat) -> (offset : Nat) -> (taken transient : Transient) -> (size : Int where size == Bytes.Transient.length transient) -> Transient
 flattenFrom pieces count index offset transient size =
@@ -1025,7 +1022,7 @@ primFromUtf8 : Bytes -> String
 
 {-| `Bytes.Transient.new` without its requirement: a length below 0 stands for
 one past 2^31 − 1, and the primitive ends the program with a message naming
-the limit, as `Array.append` does natively (D863).
+the limit, as `Array.append` does natively.
 -}
 @prim("bt_new")
 primNewOrCrash : (n : Int) -> (r : Transient where Bytes.Transient.length r == n)

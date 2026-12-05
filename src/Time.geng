@@ -47,10 +47,10 @@ module Time exposing
 
 A `Posix` and a `Duration` hold an `Int64` of milliseconds, which is a `BigInt`
 on JavaScript, so their arithmetic there is a `BigInt` operation, about 2.2
-times a float's on timestamp-shaped code (`int64-migration.md`). A `Zone` is an
-offset, an array of eras and maybe a rule after them, and the calendar
-functions find the era a time falls in by halving the array, O(log e) for e
-eras, or work the rule out for the time's year, O(1). Costs are per call.
+times a float's on timestamp-shaped code. A `Zone` is an offset, an array of
+eras and maybe a rule after them, and the calendar functions find the era a
+time falls in by halving the array, O(log e) for e eras, or work the rule out
+for the time's year, O(1). Costs are per call.
 
 @docs Posix, now, posixToMillis, millisToPosix
 
@@ -59,10 +59,8 @@ eras, or work the rule out for the time's year, O(1). Costs are per call.
 
 ## Durations
 
-A `Duration` is a length of time, as a `Posix` is a point in one. Adding a
-timeout to a timestamp used to be bare arithmetic on milliseconds that nothing
-checked; `docs/int64-migration.md` M3 added this because D2's widening was the
-one moment a breaking change to `Time` was free.
+A `Duration` is a length of time, as a `Posix` is a point in one, so adding a
+timeout to a timestamp is checked rather than bare arithmetic on milliseconds.
 
 @docs Duration, milliseconds, seconds, minutes, hours, days
 @docs inMilliseconds, inSeconds, inMinutes, inHours, inDays
@@ -240,7 +238,7 @@ inMilliseconds (Duration millis) =
 {-| How many whole seconds a duration is.
 
 Every accessor but [inMilliseconds](#inMilliseconds) **truncates toward zero**,
-which is `//`'s rule (A11): 1500 milliseconds is 1 second and -1500 is -1.
+which is `//`'s rule: 1500 milliseconds is 1 second and -1500 is -1.
 
 It costs O(1): one `Int64` division.
 
@@ -284,7 +282,7 @@ inDays (Duration millis) =
 
     Time.add (Time.hours 1) noon
 
-A6 makes the addition wrap at 64 bits rather than saturate, the way every other
+The addition wraps at 64 bits rather than saturating, the way every other
 integer operation does. `Int64` milliseconds spans 292 million years either way,
 so reaching the wrap is not a thing a program does by accident.
 
@@ -367,7 +365,7 @@ type Zone =
 §3.3): the offset outside summer time, and summer time's offset and the two
 moments a year it starts and ends, if the zone has one. It holds from `from`,
 in minutes since 1970, on: a TZif file's rule holds after its last transition,
-and a rule alone holds for all time (geng-lang `docs/time-zones.md` TZ3).
+and a rule alone holds for all time.
 -}
 type alias Rule =
   { from : Int
@@ -444,7 +442,7 @@ The zone is right for any time, a summer date asked about in winter included.
 It is the zone as the computer has it when `here` is asked: ask again to see a
 change of zone, or of the rules.
 
-Where the rules come from (geng-lang `docs/time-zones.md`):
+Where the rules come from:
 
 - **Natively on Linux and on the BEAM**, the system's time zone database: the
   file `TZ` names (a path, or a name under `TZDIR` or `/usr/share/zoneinfo`),
@@ -673,8 +671,7 @@ toAdjustedMinutes zone time =
 start on, else the era `m` falls in, else the default offset.
 
 An era holds from its `start` on, the minute `start` included. Elm's and stock
-Gren's `start < m` gave the minute a change happens at the offset before it
-(`docs/time-zones.md` TZ5).
+Gren's `start < m` gave the minute a change happens at the offset before it.
 -}
 offsetAt : Zone -> Int -> Int
 offsetAt (Zone zone) m =
@@ -1085,7 +1082,7 @@ fromHost bytes =
       customZone offsetNow []
 
 
-{-| A TZif file, or lines of text (`docs/time-zones.md` TZ4):
+{-| A TZif file, or lines of text:
 
 - `rule R`: the POSIX rule `R` for all time (`TZ` that names no file);
 - `year Y R`: from year `Y` on, the rule `R` (Windows, years ascending);
@@ -1793,7 +1790,7 @@ It costs one query of the host: `Intl.DateTimeFormat` on JavaScript, and
 natively `TZ`, the `/etc/localtime` link or `/etc/timezone`. On Windows,
 without `TZ`, it is Windows' zone named as IANA names it, from CLDR's table,
 and an offset where the table has no name or the user has turned daylight
-saving off (geng-lang `m4-windows.md` Dnene3).
+saving off.
 
 -}
 getZoneName : Task x ZoneName

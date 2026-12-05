@@ -6,11 +6,10 @@ module Inspect exposing
 
 {-| Turning a value into a string a person can read.
 
-`inspect` is `Debug.toString`'s replacement (D16) and differs from it in the
-two ways that matter: it is available in packages and in optimized builds, and
-its format is **written down** — `docs/representation.md` R5 pins it, so that
-`DESIGN.md` §8's differential harness can compare it byte-for-byte across
-backends. The format is unstable across Gren versions and pinned within one.
+`inspect` is `Debug.toString`'s replacement and differs from it in the two
+ways that matter: it is available in packages and in optimized builds, and its
+format is **fixed**, the same byte for byte on every backend. The format is
+unstable across Geng versions and pinned within one.
 
 ## Costs
 
@@ -35,8 +34,8 @@ written.
 ## Writing an instance
 
 An abstract type whose structure is private supplies its own instance rather
-than deriving one (`classes.md` §2.5), and these three are how it produces
-R5's shapes without restating them.
+than deriving one, and these three are how it produces `inspect`'s shapes
+without restating them.
 
 @docs ctor, record, arg
 
@@ -45,7 +44,7 @@ R5's shapes without restating them.
 
 A number of a type other than `Int` and `Float` is written as the annotation
 that would type it, `(42 : Int64)`, and an array of them is annotated once,
-`([1, 2] : Array UInt8)` (D360). An instance for a type with no width answers
+`([1, 2] : Array UInt8)`. An instance for a type with no width answers
 `none` from `inspectAnnotation`, and an array of it is written as its elements
 are.
 
@@ -71,7 +70,7 @@ import Unicode.Lookup
 {-| Types that can be rendered as a string.
 
 Every transparent type derives this without asking, the way it derives `Eq` and
-`Ord` (`classes.md` §2.1). A **function** derives nothing, so `inspect` on one
+`Ord`. A **function** derives nothing, so `inspect` on one
 is a compile error rather than the `<function>` stock Gren prints.
 
 -}
@@ -124,8 +123,8 @@ it. A rendering that is not wrapped, `nan` or an empty array's `[]`, is
 returned as it is.
 
 This undoes the element's own `inspect` rather than asking the class for a
-bare rendering, because a record's witness is built inline at every use
-(§G38): a second method that renders the fields would carry each field's
+bare rendering, because a record's witness is built inline at every use: a
+second method that renders the fields would carry each field's
 witness twice, and a record nested n deep would carry 2^n copies.
 
 -}
@@ -181,9 +180,8 @@ ctor name args =
         name ++ " " ++ String.join " " args
 
 
-{-| A record's fields, which R5 orders **alphabetically by name** for §2.2's
-reason: a Gren record is structural, so declaration order is not a property of
-its type.
+{-| A record's fields, which `inspect` orders **alphabetically by name**: a
+Geng record is structural, so declaration order is not a property of its type.
 
     record [ { name = "x", value = "1" } ] == "{ x = 1 }"
 
@@ -210,10 +208,10 @@ it is itself a constructor applied to something.
 
     arg "[1, 2]" == "[1, 2]"
 
-R5 says a nested constructor is parenthesized — `Just (Just 1)` — and
+A nested constructor is parenthesized — `Just (Just 1)` — and
 `inspect : a -> String` gives an instance no way to be told it is in an
 argument position. So the decision is made from the rendered string, which is
-exact rather than approximate: R5's grammar is closed, and a **top-level
+exact rather than approximate: `inspect`'s grammar is closed, and a **top-level
 space** appears in exactly one of its shapes. A record's spaces are inside its
 braces, an array's inside its brackets, and a string's or character's inside
 its quotes, so tracking those three is the whole test.
@@ -297,7 +295,7 @@ instance Inspect Int where
         Nothing
 
 
-{-| R5 as D360 amends it: `(42 : Int64)`, sign inside, which is the annotation
+{-| `(42 : Int64)`, sign inside, which is the annotation
 that would type the literal, so `inspect` at any of the sized widths produces
 source that reads back as the same value at the same width.
 -}
@@ -405,15 +403,15 @@ instance Inspect UInt16 where
         Just "UInt16"
 
 
-{-| R5: bare, always a decimal point, and `nan` / `infinity` / `-infinity` for
-the three A1 says exist on every backend. `-0.0` renders with its sign even
-though A2 makes it compare equal to `0.0`.
+{-| Bare, always a decimal point, and `nan` / `infinity` / `-infinity` for
+the three that exist on every backend. `-0.0` renders with its sign even
+though it compares equal to `0.0`.
 
-`String.fromFloat` lays out R5's finite form — shortest round-trip digits,
+`String.fromFloat` lays out the finite form — shortest round-trip digits,
 always a decimal point, `1.0e21` past the thresholds — so what is left here is
-the four values the two functions render **differently**, which R5 says they do
-on purpose: `fromFloat` writes what `String.toFloat` can read and this writes
-what R5 pins.
+the four values the two functions render **differently**, on purpose:
+`fromFloat` writes what `String.toFloat` can read and this writes what
+`inspect`'s format pins.
 
 -}
 instance Inspect Float where
@@ -438,16 +436,16 @@ instance Inspect Float where
         Nothing
 
 
-{-| R5 as D360 amends it: `(1.5 : Float32)`, over digits that are the shortest
-to round-trip **as a single** -- `String.fromFloat32`'s, which is Ryu at 24
-bits of mantissa (`docs/m1b-ryu.md` §Y14). Through the double's digits
+{-| `(1.5 : Float32)`, over digits that are the shortest to round-trip **as a
+single** -- `String.fromFloat32`'s, which is Ryu at 24 bits of mantissa.
+Through the double's digits
 `inspect (0.1 : Float32)` would be `(0.10000000149011612 : Float32)`: a true
-statement about the value and the wrong string, pinned into a corpus case.
+statement about the value and the wrong string.
 
-**The three non-finite spellings are not annotated** (D156, which D360 keeps).
-`nan`, `infinity` and `-infinity` are what R5 pins at both widths, because an
-annotation is a literal's type and these are not literals at any width -- A1
-gives every backend the same three values and no way to write one down.
+**The three non-finite spellings are not annotated.** `nan`, `infinity` and
+`-infinity` are written the same at both widths, because an annotation is a
+literal's type and these are not literals at any width -- every backend has the
+same three values and no way to write one down.
 `(-0.0 : Float32)` is annotated, because it is a literal and because that is
 the value the annotation matters most for: a narrow zero and a wide one look
 alike everywhere else.
@@ -487,9 +485,7 @@ float32Digits f =
 {-| `1.0 / f` is the only thing that tells the two zeros apart, and it has to be
 asked for the **sign** of the infinity rather than for its presence: `1.0 / 0.0`
 is `infinity` and `1.0 / -0.0` is `-infinity`, so `isInfinite` alone answers
-`True` for both. It did, from §G43 until §Y6, and `inspect 0.0` was `-0.0` for
-as long — `corpus/accept/inspect-format` had the negative row and not the
-positive one, so nothing asked.
+`True` for both.
 -}
 isNegativeZero : Float -> Bool
 isNegativeZero f =
@@ -500,9 +496,7 @@ isNegativeZero f =
 
 Written twice rather than once over a constraint, and the constrained version
 was tried: `(Fractional a, Num a, Ord a, Eq a) => a -> Bool` compiles and
-answers correctly at both widths -- D149's hole does not reach it, because the
-literals here are written with a point and it is an *integer* literal under a
-type variable that lowers wrong. What it costs is four witnesses passed into a
+answers correctly at both widths. What it costs is four witnesses passed into a
 two-operation function on every `inspect` of a float, where these two are a
 comparison and a divide with nothing in front of them.
 
@@ -549,17 +543,17 @@ instance Inspect String where
 
 {-| One character, escaped for whichever quote encloses it.
 
-R5: `\\`, `\"`, `\n`, `\r`, `\t`, and any other non-printable as `\u{XXXX}`
+`\\`, `\"`, `\n`, `\r`, `\t`, and any other non-printable as `\u{XXXX}`
 with uppercase hex and no leading zeros. A quote is escaped only when it is the
 one doing the enclosing, so `'"'` and `"'"` stay readable.
 
-**Non-printable is `docs/unicode.md` U2's definition**, read out of the table
+**Non-printable is by general category**, read out of the table
 at the version [`Unicode.version`](Unicode#version) names: general category
 `Cc`, `Cf`, `Cs`, `Co` or `Cn`, or `Zl`, `Zp` or a `Zs` that is not the space
 itself. That is a wider set than the C0 controls this used to test for, and
 `Cn` is why an *unassigned* codepoint escapes — a program's output therefore
-moves when the pin moves, which is what U3 makes a minor version of the
-language (`docs/m1b-str.md` §T18).
+moves when the pin moves, which is why a new Unicode version comes only with a
+minor version of the language.
 
 -}
 escape : Char -> Char -> String
@@ -664,10 +658,10 @@ instance (Inspect error, Inspect value) => Inspect (Result error value) where
         Nothing
 
 
-{-| R5: `[1, 2, 3]` and `[]`. An element is **not** parenthesized, because a
+{-| `[1, 2, 3]` and `[]`. An element is **not** parenthesized, because a
 bracket already delimits it.
 
-D360: an array whose element type has a width is annotated once, at the
+An array whose element type has a width is annotated once, at the
 outermost array whose type has one, and everything inside it is bare --
 `([[], [1, 2]] : Array (Array UInt8))`. The width is read from the element
 **type** through `Proxy`, so an empty inner array is no obstacle. An empty

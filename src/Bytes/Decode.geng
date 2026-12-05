@@ -61,7 +61,7 @@ import String exposing (String)
 -- PARSER
 
 
-{-| Describes how to turn a sequence of bytes into a nice Gren value.
+{-| Describes how to turn a sequence of bytes into a nice Geng value.
 -}
 type Decoder a =
   Decoder (Bytes -> Int -> Res a)
@@ -186,7 +186,7 @@ sized width read bites offset =
     Good { offset = add offset width, value = read bites offset }
 
 
-{-| Turn a sequence of bytes into a nice Gren value.
+{-| Turn a sequence of bytes into a nice Geng value.
 
     -- decode (unsignedInt16 BE) <0007> == Just 7
     -- decode (unsignedInt16 LE) <0700> == Just 7
@@ -223,16 +223,15 @@ decode (Decoder decoder) bs =
 The `offset` is a byte offset into the input. A [`failWith`](#failWith) gives
 the offset it was reached at and its own reason. Running out of input gives the
 input's length and `"the input ended"`: where the input ended, not where the
-read that ran off it began, which is what the Haskell reader of Core and
-`Geng.Core.Wire` say too (D230). [`fail`](#fail) is `failWith "Bytes.Decode.fail"`, [`string`](#string)
-on bytes that are not UTF-8 is `"not UTF-8"` at the string's first byte, and
-[`bytes`](#bytes) of a negative length is `"a negative length"`.
+read that ran off it began. [`fail`](#fail) is `failWith "Bytes.Decode.fail"`,
+[`string`](#string) on bytes that are not UTF-8 is `"not UTF-8"` at the
+string's first byte, and [`bytes`](#bytes) of a negative length is
+`"a negative length"`.
 
 A decoder nested deep enough to exhaust JavaScript's stack gives offset `0` and
-`"the stack was exhausted"`, because where it ran out is not known
-(`m1b-protobuf.md` §Q14.2).
+`"the stack was exhausted"`, because where it ran out is not known.
 
-This and `failWith` are the fork's, and not in `gren-lang/core` (D187).
+This and `failWith` are Geng's, and not in Gren's `gren-lang/core`.
 
 It costs what running the decoder costs.
 
@@ -252,11 +251,10 @@ decodeWithReason (Decoder decoder) bs =
     (Err { offset = 0, reason = "the stack was exhausted" })
 
 
-{-| Run a decode, and answer the third argument if it exhausts the stack
-(`m1b-bytes-prim.md` D231). A decoder is recursive, and on JavaScript a deep
-enough one throws a `RangeError` that Geng cannot catch, where the kernel
-answered `Err` (§BY2.3). The JavaScript catches it once per decode, not per
-read. A backend with no row runs the body, and has its own stack.
+{-| Run a decode, and answer the third argument if it exhausts the stack. A
+decoder is recursive, and on JavaScript a deep enough one throws a
+`RangeError` that Geng cannot catch, where the kernel answered `Err`. The
+JavaScript catches it once per decode, not per read. A backend with no row runs the body, and has its own stack.
 -}
 @externPure(js, "Bytes", "guard")
 guard : (x -> r) -> x -> r -> r
@@ -270,10 +268,10 @@ guard run input _ =
 
 {-| Decode one byte into an `Int8`.
 
-The 8- and 16-bit decoders answer the type of their width rather than an `Int`
-(D342), so that a format read and written by one module uses one type: the
-encoders take these types, and an `Int` they cannot write is an `Int` these
-cannot answer. A byte that is a count, such as a length prefix, is
+The 8- and 16-bit decoders answer the type of their width rather than an `Int`,
+so that a format read and written by one module uses one type: the encoders
+take these types, and an `Int` they cannot write is an `Int` these cannot
+answer. A byte that is a count, such as a length prefix, is
 `UInt8.toInt` away:
 
     unsignedInt8 |> map UInt8.toInt |> andThen bytes
@@ -340,10 +338,10 @@ unsignedInt16 endianness =
 
 {-| Decode four bytes into a `UInt32`.
 
-A `UInt32` rather than an `Int`, because an `Int` is 32 bits and signed (D2):
+A `UInt32` rather than an `Int`, because an `Int` is 32 bits and signed:
 until 2026-09-13 this answered an `Int` holding `4294967295`, which printed as
 that, compared unequal to `-1`, and became `-1` the moment it was added to
-anything (`m1b-protobuf.md` §Q13).
+anything.
 
 It costs O(1).
 

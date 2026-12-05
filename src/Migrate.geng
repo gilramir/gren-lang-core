@@ -1,7 +1,7 @@
 module Migrate exposing (Migrate)
 
 {-| Reading a value that an earlier build of the program made, across an
-upgrade that keeps a process's state (geng-lang `m2-beam-toptier.md` D458).
+upgrade that keeps a process's state.
 
 When a running BEAM program is upgraded to a new build, a server's state is
 a value the old build's code made. The new build reads it with `migrate`, at
@@ -27,7 +27,7 @@ On JavaScript nothing is upgraded in place, and the value is the term.
 ## Costs
 
 On JavaScript nothing is upgraded in place and `migrate` answers the term;
-natively it is `Inbound`'s check of the boxed value's shape (D516); on the BEAM
+natively it is `Inbound`'s check of the boxed value's shape; on the BEAM
 the backend generates a walk of the value at the new build's type, which
 rebuilds each `Dict` or `Set` under the new build's order, so its cost grows
 with the value. Costs are per call.
@@ -51,11 +51,11 @@ class Migrate a where
     migrate : String -> Handle -> a
 
 
-{-| The check at the type of each use (D458). The compiler supplies every
+{-| The check at the type of each use. The compiler supplies every
 instance as a reference to this row at the instance's type, and the BEAM
 backend generates the check for that type in its place, so its `erlang` row
-is never called. The C backend makes it `Inbound.check`'s (geng-lang
-`m3-native.md` D516), and its `c` row is never defined.
+is never called. The C backend makes it `Inbound.check`'s, and its `c`
+row is never defined.
 -}
 @externPure(js, "Migrate", "check")
 @externPure(erlang, "geng_core_migrate", "check")

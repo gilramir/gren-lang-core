@@ -121,7 +121,7 @@ type PStep payload problem value
 {-| `offset` is a codepoint offset into `chars`, which is `src` materialised
 once by `run`. Reading the character at an offset and slicing between two are
 then both an `Array` operation, so the parser costs the same on a backend whose
-`String` has no code units to index (`docs/m1b-str.md` §T4, §T22).
+`String` has no code units to index.
 -}
 type alias State payload =
   { src : String
@@ -583,7 +583,7 @@ keyword kwd expecting =
 
 {-| A character that would carry the word on past a keyword: a letter or a
 number in any script, or `_`. Upstream's `4250172` asks `\p{L}` or `_`, which
-lets `let1` end at `let`; this keeps the digits (D641).
+lets `let1` end at `let`; this keeps the digits.
 -}
 isKeywordInner : Char -> Bool
 isKeywordInner c =

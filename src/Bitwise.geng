@@ -9,7 +9,7 @@ module Bitwise exposing
 
 Costs are per call, and every function here is O(1) at every type. The logical
 operations are one machine operation each; a shift is one as well, with a
-comparison or two that clamp its count (A4), which constant folding removes
+comparison or two that clamp its count, which constant folding removes
 where the count is a literal. At `Int64` and `UInt64` on JavaScript each is a
 `BigInt` operation, a shift count widened to a `BigInt` first, and on the BEAM
 a 64-bit value beyond 2^59 in magnitude is a bignum on the heap.
@@ -32,13 +32,13 @@ a 64-bit value beyond 2^59 in magnitude is a bignum on the heap.
 import Basics exposing (Int, Int64, UInt32, UInt64, Int8, UInt8, Int16, UInt16, Bool, Num, Ord, (<), (>=))
 
 
-{-| The types you can do bitwise arithmetic on: `Int`, D2's other three
-integer types, and D342's four narrow ones.
+{-| The types you can do bitwise arithmetic on: `Int`, `Int64`, `UInt32`,
+`UInt64`, and the four narrow ones, `Int8`, `UInt8`, `Int16` and `UInt16`.
 
-A fourth closed class beside `Num`, `Integral` and `Fractional`
-(`docs/arithmetic.md` A5), and it exists because D2 gives Gren four integer
-types where it had one: a popcount, a bitset or a protobuf varint helper should
-be writable once rather than copied per width. It is declared here rather than
+A fourth closed class beside `Num`, `Integral` and `Fractional`, and it exists
+because Geng has eight fixed-width integer types where Gren had one: a
+popcount, a bitset or a protobuf varint helper should be writable once rather
+than copied per width. It is declared here rather than
 in `Basics` for a blunter reason -- `and`, `or` and `xor` are `Basics`'s names
 for the `Bool` operations, and one module cannot hold two values of one name.
 
@@ -46,7 +46,8 @@ for the `Bool` operations, and one module cannot hold two values of one name.
 not a quantity of the same kind as the value: shifting an `Int64` by an `Int64`
 would make every call site convert a number that cannot exceed 64.
 
-**A count outside the width saturates** (A4): it is clamped to `[0, width]`, so
+**A count outside the width saturates**: it is clamped to `[0, width]`, so
+
 `shiftLeftBy 32` is `0` rather than JavaScript's identity, and `shiftLeftBy -1`
 is the identity rather than a shift by 31. That is the limit of the shift as the
 count grows, which is the only rule that needs no per-target quirk memorized --
