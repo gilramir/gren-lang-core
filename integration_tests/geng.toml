@@ -4,7 +4,5 @@ runtime = "node"
 source-directories = ["src"]
 
 [dependencies]
-"github.com/blaix/gren-effectful-tests" = "6.0.0 <= v < 7.0.0"
 
 [sources]
-"github.com/blaix/gren-effectful-tests" = { path = "../../../blaix/gren-effectful-tests" }

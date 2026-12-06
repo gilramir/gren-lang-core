@@ -1,8 +1,8 @@
-module Test.Result exposing (tests)
+module Test.Result exposing (suites)
 
 import Basics exposing (..)
-import Math
 import Expect
+import Math
 import Result exposing (Result(..))
 import String
 import Test exposing (..)
@@ -47,96 +47,108 @@ add4 a b c d =
     a + b + c + d
 
 
-tests : Test
-tests =
-    describe "Result"
-        [ describe "firstOk"
-            [ test "Ok" <| \{} -> Expect.equal (Just 5) (Result.firstOk [ Ok 5, Err 0, Ok 10 ])
-            , test "Ok last" <| \{} -> Expect.equal (Just 10) (Result.firstOk [ Err 0, Err 1, Ok 10 ])
-            , test "Err" <| \{} -> expectNothing (Result.firstOk [ Err 1, Err 2, Err 3 ])
-            ]
-        , describe "allOk"
-            [ test "Ok" <|
-                \{} ->
+suites : Array Test.Suite
+suites =
+    [ Test.suite
+        { name = "Result"
+        , setUpSuite = Test.noSuiteFixture
+        , tearDownSuite = Test.noTearDown
+        , setUp = Test.noFixture
+        , tearDown = Test.noTearDown
+        , tests =
+            [ group "firstOk"
+                [ pure "Ok" <| \{} -> Expect.equal (Just 5) (Result.firstOk [ Ok 5, Err 0, Ok 10 ]), pure "Ok last" <| \{} -> Expect.equal (Just 10) (Result.firstOk [ Err 0, Err 1, Ok 10 ]), pure "Err" <| \{} -> expectNothing (Result.firstOk [ Err 1, Err 2, Err 3 ]) ]
+            , group "allOk"
+                [ pure "Ok" <| \{} ->
                     let
                         oks : Array (Result String Int)
                         oks =
                             [ Ok 0, Ok 1 ]
                     in
                     Expect.equal (Ok [ 0, 1 ]) (Result.allOk oks)
-            , test "Err" <| \{} -> Expect.equal (Err [ 0 ]) (Result.allOk [ Ok 5, Err 0, Ok 10 ])
-            ]
-        , describe "sequence"
-            [ test "Ok" <|
-                \{} ->
+                , pure "Err" <| \{} -> Expect.equal (Err [ 0 ]) (Result.allOk [ Ok 5, Err 0, Ok 10 ])
+                ]
+            , group "sequence"
+                [ pure "Ok" <| \{} ->
                     let
                         oks : Array (Result String Int)
                         oks =
                             [ Ok 0, Ok 1 ]
                     in
                     Expect.equal (Ok [ 0, 1 ]) (Result.sequence oks)
-            , test "Err" <| \{} -> Expect.equal (Err "first") (Result.sequence [ Ok 0, Err "first", Err "second", Ok 1 ])
-            ]
-        , describe "sequenceMap"
-            [ test "Ok" <| \{} -> equalWithStringError (Ok [ 2, 4, 6 ]) (Result.sequenceMap (\n -> Ok (n * 2)) [ 1, 2, 3 ])
-            , test "empty" <| \{} -> equalWithStringError (Ok []) (Result.sequenceMap (\n -> if n > 0 then Ok n else Err (String.fromInt n)) [])
-            , test "the first Err" <| \{} -> Expect.equal (Err 2) (Result.sequenceMap (\n -> if n > 1 then Err n else Ok n) [ 1, 2, 3 ])
-            , test "the first of several" <| \{} ->
-                Expect.equal (Err "two")
-                    (Result.sequenceMap (\s -> if s == "one" then Ok s else Err s) [ "one", "two", "three" ])
-            ]
-        , describe "map"
-            [ test "Ok" <| \{} -> equalWithStringError (Ok 3) (Result.map ((+) 1) (Ok 2))
-            , test "Err" <| \{} -> Expect.equal (Err "error") (Result.map ((+) 1) (Err "error"))
-            ]
-        , describe "mapN"
-            [ test "map2 Ok" <| \{} -> equalWithStringError (Ok 3) (Result.map2 (+) (Ok 1) (Ok 2))
-            , test "map2 Err" <| \{} -> Expect.equal (Err "x") (Result.map2 (+) (Ok 1) (Err "x"))
-            , test "map3 Ok" <| \{} -> equalWithStringError (Ok 6) (Result.map3 add3 (Ok 1) (Ok 2) (Ok 3))
-            , test "map3 Err" <| \{} -> Expect.equal (Err "x") (Result.map3 add3 (Ok 1) (Ok 2) (Err "x"))
-            , test "andMap Ok" <| \{} -> equalWithStringError (Ok 10) (Ok add4 |> Result.andMap (Ok 1) |> Result.andMap (Ok 2) |> Result.andMap (Ok 3) |> Result.andMap (Ok 4))
-            , test "andMap Err" <| \{} -> Expect.equal (Err "x") (Ok add4 |> Result.andMap (Ok 1) |> Result.andMap (Ok 2) |> Result.andMap (Ok 3) |> Result.andMap (Err "x"))
-            ]
-        , describe "andThen"
-            [ test "andThen Ok" <| \{} -> Expect.equal (Ok 42) (toIntResult "42" |> Result.andThen isEven)
-            , test "andThen first Err" <|
-                \{} ->
+                , pure "Err" <| \{} -> Expect.equal (Err "first") (Result.sequence [ Ok 0, Err "first", Err "second", Ok 1 ])
+                ]
+            , group "sequenceMap"
+                [ pure "Ok" <| \{} -> equalWithStringError (Ok [ 2, 4, 6 ]) (Result.sequenceMap (\n -> Ok (n * 2)) [ 1, 2, 3 ])
+                , pure "empty" <| \{} ->
+                    equalWithStringError (Ok [])
+                        (Result.sequenceMap
+                            (\n ->
+                                if n > 0 then
+                                    Ok n
+
+                                else
+                                    Err (String.fromInt n)
+                            )
+                            []
+                        )
+                , pure "the first Err" <| \{} ->
+                    Expect.equal (Err 2)
+                        (Result.sequenceMap
+                            (\n ->
+                                if n > 1 then
+                                    Err n
+
+                                else
+                                    Ok n
+                            )
+                            [ 1, 2, 3 ]
+                        )
+                , pure "the first of several" <| \{} ->
+                    Expect.equal (Err "two")
+                        (Result.sequenceMap
+                            (\s ->
+                                if s == "one" then
+                                    Ok s
+
+                                else
+                                    Err s
+                            )
+                            [ "one", "two", "three" ]
+                        )
+                ]
+            , group "map"
+                [ pure "Ok" <| \{} -> equalWithStringError (Ok 3) (Result.map ((+) 1) (Ok 2)), pure "Err" <| \{} -> Expect.equal (Err "error") (Result.map ((+) 1) (Err "error")) ]
+            , group "mapN"
+                [ pure "map2 Ok" <| \{} -> equalWithStringError (Ok 3) (Result.map2 (+) (Ok 1) (Ok 2)), pure "map2 Err" <| \{} -> Expect.equal (Err "x") (Result.map2 (+) (Ok 1) (Err "x")), pure "map3 Ok" <| \{} -> equalWithStringError (Ok 6) (Result.map3 add3 (Ok 1) (Ok 2) (Ok 3)), pure "map3 Err" <| \{} -> Expect.equal (Err "x") (Result.map3 add3 (Ok 1) (Ok 2) (Err "x")), pure "andMap Ok" <| \{} -> equalWithStringError (Ok 10) (Ok add4 |> Result.andMap (Ok 1) |> Result.andMap (Ok 2) |> Result.andMap (Ok 3) |> Result.andMap (Ok 4)), pure "andMap Err" <| \{} -> Expect.equal (Err "x") (Ok add4 |> Result.andMap (Ok 1) |> Result.andMap (Ok 2) |> Result.andMap (Ok 3) |> Result.andMap (Err "x")) ]
+            , group "andThen"
+                [ pure "andThen Ok" <| \{} -> Expect.equal (Ok 42) (toIntResult "42" |> Result.andThen isEven)
+                , pure "andThen first Err" <| \{} ->
                     Expect.equal
                         (Err "could not convert string '4.2' to an Int")
                         (toIntResult "4.2" |> Result.andThen isEven)
-            , test "andThen second Err" <|
-                \{} ->
+                , pure "andThen second Err" <| \{} ->
                     Expect.equal
                         (Err "number is odd")
                         (toIntResult "41" |> Result.andThen isEven)
-            ]
-        , describe "onError"
-            [ test "Ok" <|
-                \{} -> 
+                ]
+            , group "onError"
+                [ pure "Ok" <| \{} ->
                     equalWithStringError
                         (Ok 42)
                         (toIntResult "42" |> Result.onError (\_ -> Ok 0))
-            , test "Err" <|
-                \{} ->
+                , pure "Err" <| \{} ->
                     equalWithStringError
                         (Ok 0)
                         (toIntResult "4.2" |> Result.onError (\_ -> Ok 0))
+                ]
+            -- From `harness/coverage.py`'s survey (geng-lang m1b-test.md §TS9.2).
+            , group "hasValue"
+                [ pure "Ok with the value" <| \{} -> Expect.equal True (Result.hasValue 42 (toIntResult "42")), pure "Ok with another value" <| \{} -> Expect.equal False (Result.hasValue 41 (toIntResult "42")), pure "Err" <| \{} -> Expect.equal False (Result.hasValue 42 (toIntResult "x")) ]
+            , group "checkValue"
+                [ pure "Ok that passes" <| \{} -> Expect.equal True (Result.checkValue (\n -> n > 40) (toIntResult "42")), pure "Ok that fails" <| \{} -> Expect.equal False (Result.checkValue (\n -> n > 50) (toIntResult "42")), pure "Err" <| \{} -> Expect.equal False (Result.checkValue (\_ -> True) (toIntResult "x")) ]
+            , group "withDefaultLazy"
+                [ pure "Ok answers its value" <| \{} -> Expect.equal 42 (Result.withDefaultLazy (\{} -> -1) (toIntResult "42")), pure "Err asks for it" <| \{} -> Expect.equal 7 (Result.withDefaultLazy (\{} -> 7) (toIntResult "x")) ]
             ]
-        -- From `harness/coverage.py`'s survey (geng-lang m1b-test.md §TS9.2).
-        , describe "hasValue"
-            [ test "Ok with the value" <| \{} -> Expect.equal True (Result.hasValue 42 (toIntResult "42"))
-            , test "Ok with another value" <| \{} -> Expect.equal False (Result.hasValue 41 (toIntResult "42"))
-            , test "Err" <| \{} -> Expect.equal False (Result.hasValue 42 (toIntResult "x"))
-            ]
-        , describe "checkValue"
-            [ test "Ok that passes" <| \{} -> Expect.equal True (Result.checkValue (\n -> n > 40) (toIntResult "42"))
-            , test "Ok that fails" <| \{} -> Expect.equal False (Result.checkValue (\n -> n > 50) (toIntResult "42"))
-            , test "Err" <| \{} -> Expect.equal False (Result.checkValue (\_ -> True) (toIntResult "x"))
-            ]
-        , describe "withDefaultLazy"
-            [ test "Ok answers its value" <|
-                \{} -> Expect.equal 42 (Result.withDefaultLazy (\{} -> -1) (toIntResult "42"))
-            , test "Err asks for it" <|
-                \{} -> Expect.equal 7 (Result.withDefaultLazy (\{} -> 7) (toIntResult "x"))
-            ]
-        ]
+        }
+    ]

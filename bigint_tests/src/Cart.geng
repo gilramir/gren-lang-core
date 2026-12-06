@@ -22,7 +22,7 @@ import BigDecimal exposing (BigDecimal, Rounding(..))
 import Expect
 import Maybe exposing (Maybe(..))
 import Task
-import Test.Runner.UnitNode as U
+import Test
 
 
 -- THE CART
@@ -120,29 +120,29 @@ awkwardPrice =
 
 
 {-| -}
-cartSuite : U.Suite
+cartSuite : Test.Suite
 cartSuite =
-    U.suite
+    Test.suite
         { name = "Cart"
-        , setUpSuite = U.noSuiteFixture
-        , tearDownSuite = U.noTearDown
+        , setUpSuite = Test.noSuiteFixture
+        , tearDownSuite = Test.noTearDown
         , setUp = \_ -> Task.succeed {}
-        , tearDown = U.noTearDown
+        , tearDown = Test.noTearDown
         , tests =
-            [ U.test "the lines come to a subtotal" <| \_ ->
+            [ Test.test "the lines come to a subtotal" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         { lines = [ "59.97", "4.95", "1.98" ], subtotal = "66.9" }
                         { lines = Array.map text extended, subtotal = text subtotal }
                     )
-            , U.test "fifteen percent off is rounded once, before it is shared out" <| \_ ->
+            , Test.test "fifteen percent off is rounded once, before it is shared out" <| \_ ->
                 Task.succeed
                     (Expect.equal { exact = "10.035", charged = "10.04" }
                         { exact = text (BigDecimal.mul subtotal (dec "0.15"))
                         , charged = text discount
                         }
                     )
-            , U.test "and the shares of it still come to it" <| \_ ->
+            , Test.test "and the shares of it still come to it" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         { shares = [ "9", "0.74", "0.3" ], sum = "10.04" }
@@ -150,13 +150,13 @@ cartSuite =
                         , sum = text (BigDecimal.sum discountPerLine)
                         }
                     )
-            , U.test "so the lines still explain the total" <| \_ ->
+            , Test.test "so the lines still explain the total" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         { lines = [ "50.97", "4.21", "1.68" ], total = "56.86" }
                         { lines = Array.map text netLines, total = text netTotal }
                     )
-            , U.test "tax goes on what is being charged, not on what was asked" <| \_ ->
+            , Test.test "tax goes on what is being charged, not on what was asked" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         { exact = "4.69095", charged = "4.69", total = "61.55" }
@@ -165,7 +165,7 @@ cartSuite =
                         , total = text grandTotal
                         }
                     )
-            , U.test "the total splits three ways and is still the total" <| \_ ->
+            , Test.test "the total splits three ways and is still the total" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         (Just { parts = [ "20.52", "20.52", "20.51" ], sum = "61.55" })
@@ -182,12 +182,12 @@ cartSuite =
             -- other two. Down is a cent short of the total and HalfUp is a
             -- cent over it; neither is a rounding to be fixed by choosing
             -- better, because at two places there is no answer that works.
-            , U.test "which dividing cannot do, whichever way it rounds" <| \_ ->
+            , Test.test "which dividing cannot do, whichever way it rounds" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "61.56", Just "61.53" ]
                         [ threeWays HalfUp, threeWays Down ]
                     )
-            , U.test "a receipt rounds half up, a report rounds half even" <| \_ ->
+            , Test.test "a receipt rounds half up, a report rounds half even" <| \_ ->
                 Task.succeed
                     (Expect.equal { receipt = "9.05", report = "9.04", exact = "9.045" }
                         { receipt = BigDecimal.toStringWithPlacesUsing 2 HalfUp awkwardPrice
@@ -195,7 +195,7 @@ cartSuite =
                         , exact = text awkwardPrice
                         }
                     )
-            , U.test "the receipt pads what the value does not carry" <| \_ ->
+            , Test.test "the receipt pads what the value does not carry" <| \_ ->
                 Task.succeed
                     (Expect.equal [ "10.04", "0.30", "9.00" ]
                         (Array.map (BigDecimal.toStringWithPlacesUsing 2 HalfUp)
@@ -205,14 +205,14 @@ cartSuite =
                             ]
                         )
                     )
-            , U.test "the total stores as cents and comes back the same number" <| \_ ->
+            , Test.test "the total stores as cents and comes back the same number" <| \_ ->
                 Task.succeed
                     (Expect.equal { cents = Just 6155, back = True }
                         { cents = BigDecimal.toInt (BigDecimal.movePointBy 2 grandTotal)
                         , back = BigDecimal.movePointBy -2 (BigDecimal.fromInt 6155) == grandTotal
                         }
                     )
-            , U.test "free shipping over fifty, which is a comparison and not a Float" <| \_ ->
+            , Test.test "free shipping over fifty, which is a comparison and not a Float" <| \_ ->
                 Task.succeed
                     (Expect.equal [ GT, LT ]
                         [ BigDecimal.compare subtotal (dec "50")
@@ -222,7 +222,7 @@ cartSuite =
             -- The parser will not guess whether a comma is a point. The app
             -- knows the locale and the parser does not, so the stripping
             -- happens here, at the edge, before the number exists.
-            , U.test "what a person types is not yet a number" <| \_ ->
+            , Test.test "what a person types is not yet a number" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         { raw = Nothing, american = Just "1234.56", german = Just "1234.56" }

@@ -4,9 +4,9 @@ module Await exposing (await, awaitError, sameJwk, differentJwk)
 two comparisons of keys.
 
 These tests were written against `blaix/gren-effectful-tests-node` 5.0.0, whose
-`await` took its arguments in that order. The package ported to Geng is
-`blaix/gren-effectful-tests` 6.0.0, which takes the description first, and
-these two keep the old order so that the tests read as they were written.
+`await` took its arguments in that order. `Effectful` takes the description
+first, as `blaix/gren-effectful-tests` 6.0.0 did, and these two keep the old
+order so that the tests read as they were written.
 
 They also ask nothing of the task's types. The package's `await` shows a failed
 task's error with `inspect`, and most of `Crypto`'s tasks cannot fail, so their
@@ -19,7 +19,7 @@ stock's `Debug.toString` printed of a key anyway.
 import Expect
 import Json.Encode
 import Task exposing (Task)
-import Test.Runner.Effectful as Effectful
+import Effectful
 
 
 await : Task error a -> String -> (a -> Effectful.Test) -> Effectful.Test

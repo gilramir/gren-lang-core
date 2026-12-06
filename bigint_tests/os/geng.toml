@@ -5,13 +5,5 @@ target = "native"
 source-directories = ["src", "../src"]
 
 [dependencies]
-"github.com/gilramir/gren-unit-node" = "2.0.0 <= v < 3.0.0"
-"github.com/gilramir/gren-unit-node/os" = "1.0.0 <= v < 2.0.0"
-"github.com/gilramir/gren-argparse" = "3.0.0 <= v < 4.0.0"
-"github.com/gilramir/gren-argparse/os" = "1.0.0 <= v < 2.0.0"
 
 [sources]
-"github.com/gilramir/gren-unit-node" = { path = "../../../../gilramir/gren-unit-node" }
-"github.com/gilramir/gren-unit-node/os" = { path = "../../../../gilramir/gren-unit-node/os" }
-"github.com/gilramir/gren-argparse" = { path = "../../../../gilramir/gren-argparse" }
-"github.com/gilramir/gren-argparse/os" = { path = "../../../../gilramir/gren-argparse/os" }

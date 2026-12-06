@@ -9,22 +9,33 @@ million concurrent sleeps took 2.4 to 3.3 seconds instead of 1.4, which is the
 collector's time and not the scheduler's (geng-lang `m1b-test.md` §TS10.6).
 -}
 
+import Effectful
 import Node
 import Task exposing (Task)
+import Test
 import Test.Crypto as Crypto
-import Test.Runner.Effectful exposing (concat)
+import Test.Runner.Node
 import Test.Task as Task
 
 
+{-| Task's tests before Crypto's, so that the scheduler's wall-clock bounds are
+not measuring the collector (geng-lang `m1b-test.md` §TS10.6).
+-}
 main : Task Never {}
 main =
     Node.getEnvironment
         |> Task.andThen
             (\env ->
-                Test.Runner.Effectful.run env
-                    (concat
-                        [ Task.tests
-                        , Crypto.tests
-                        ]
+                Test.Runner.Node.run env
+                    ([ Test.suite
+                        { name = "core"
+                        , setUpSuite = Test.noSuiteFixture
+                        , tearDownSuite = Test.noTearDown
+                        , setUp = Test.noFixture
+                        , tearDown = Test.noTearDown
+                        , tests = Effectful.toTests Task.tests
+                        }
+                     ]
+                        ++ Crypto.suites
                     )
             )

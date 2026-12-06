@@ -15,7 +15,7 @@ import Os.Env
 import Os.File
 import Strings exposing (stringsSuite)
 import Task exposing (Task)
-import Test.Runner.UnitNode.Program as Program
+import Test.Runner.Os
 
 
 main : Task Never {}
@@ -23,10 +23,8 @@ main =
     Os.Env.getEnvironment
         |> Task.andThen
             (\env ->
-                Program.runWith env
-                    { name = "core-bigint"
-                    , version = "1.0.0"
-                    , init = Os.File.initialize
+                Test.Runner.Os.runWith env
+                    { init = Os.File.initialize
                     , fileSystem = Just
                     , globalSetUp = \_ -> Task.succeed {}
                     , globalTearDown = \_ -> Task.succeed {}

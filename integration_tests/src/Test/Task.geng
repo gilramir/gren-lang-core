@@ -10,7 +10,7 @@ import Math
 import Maybe exposing (Maybe(..))
 import Process
 import Task exposing (Task)
-import Test.Runner.Effectful exposing (concat, describe, fuzz, run, test)
+import Effectful exposing (concat, describe, test)
 import Await exposing (await, awaitError)
 import Time
 
@@ -34,7 +34,7 @@ leeway =
 
 {-| Tests for core gren `Task`.
 -}
-tests : Test.Runner.Effectful.Test
+tests : Effectful.Test
 tests =
     describe "Task"
         [ describe "Task.concurrent"

@@ -30,21 +30,21 @@ import Expect
 import Maybe exposing (Maybe(..))
 import String
 import Task
-import Test.Runner.UnitNode as U
+import Test
 
 
 {-| -}
-decimalsSuite : U.Suite
+decimalsSuite : Test.Suite
 decimalsSuite =
-    U.suite
+    Test.suite
         { name = "Decimals"
-        , setUpSuite = U.noSuiteFixture
-        , tearDownSuite = U.noTearDown
+        , setUpSuite = Test.noSuiteFixture
+        , tearDownSuite = Test.noTearDown
         , setUp = \_ -> Task.succeed {}
-        , tearDown = U.noTearDown
+        , tearDown = Test.noTearDown
         , tests =
             -- THE NORMAL FORM
-            [ U.test "trailing zeroes come off, so == is numeric equality" <| \_ ->
+            [ Test.test "trailing zeroes come off, so == is numeric equality" <| \_ ->
                 Task.succeed
                     (Expect.equal [ True, True, True, True ]
                         [ dec "1.50" == dec "1.5"
@@ -53,7 +53,7 @@ decimalsSuite =
                         , dec "1e2" == dec "100"
                         ]
                     )
-            , U.test "and compare agrees with it everywhere" <| \_ ->
+            , Test.test "and compare agrees with it everywhere" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just EQ, Just EQ, Just LT, Just GT ]
                         [ cmp "1.50" "1.5"
@@ -62,7 +62,7 @@ decimalsSuite =
                         , cmp "-1.5" "-1.51"
                         ]
                     )
-            , U.test "there is one zero, whichever way you reach it" <| \_ ->
+            , Test.test "there is one zero, whichever way you reach it" <| \_ ->
                 Task.succeed
                     (Expect.equal [ True, True, True, True ]
                         [ isZeroOf (sub "1.5" "1.5")
@@ -71,7 +71,7 @@ decimalsSuite =
                         , BigDecimal.negate BigDecimal.zero == BigDecimal.zero
                         ]
                     )
-            , U.test "the scale is the one the value needs, and may be negative" <| \_ ->
+            , Test.test "the scale is the one the value needs, and may be negative" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just 1, Just 1, Just -2, Just 0, Just 9 ]
                         [ Maybe.map BigDecimal.scale (dec "1.5")
@@ -81,7 +81,7 @@ decimalsSuite =
                         , Maybe.map BigDecimal.scale (dec "1e-9")
                         ]
                     )
-            , U.test "and the unscaled value is what is left of the digits" <| \_ ->
+            , Test.test "and the unscaled value is what is left of the digits" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "-125", Just "1", Just "15" ]
                         [ Maybe.map (BigInt.toString << BigDecimal.unscaled) (dec "-1.25")
@@ -90,15 +90,15 @@ decimalsSuite =
                         ]
                     )
             -- ARITHMETIC
-            , U.test "the addition a Float cannot do" <| \_ ->
+            , Test.test "the addition a Float cannot do" <| \_ ->
                 Task.succeed
                     (Expect.equal (Just "0.3") (add "0.1" "0.2"))
-            , U.test "ten tenths are one, and not 0.9999999999999999" <| \_ ->
+            , Test.test "ten tenths are one, and not 0.9999999999999999" <| \_ ->
                 Task.succeed
                     (Expect.equal (Just "1")
                         (Maybe.map (\d -> text (repeatAdd 10 d BigDecimal.zero)) (dec "0.1"))
                     )
-            , U.test "addition carries at the finer of the two scales" <| \_ ->
+            , Test.test "addition carries at the finer of the two scales" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "1.001", Just "100.5", Just "0" ]
                         [ add "1" "0.001"
@@ -106,7 +106,7 @@ decimalsSuite =
                         , add "-1.5" "1.50"
                         ]
                     )
-            , U.test "subtraction is addition of the negative, including at zero" <| \_ ->
+            , Test.test "subtraction is addition of the negative, including at zero" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "0.9", Just "-0.9", Just "0" ]
                         [ sub "1" "0.1"
@@ -114,7 +114,7 @@ decimalsSuite =
                         , sub "0.1" "0.100"
                         ]
                     )
-            , U.test "multiplication adds the scales and never rounds" <| \_ ->
+            , Test.test "multiplication adds the scales and never rounds" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just "121932631356500531.347203169112635269"
@@ -126,7 +126,7 @@ decimalsSuite =
                         , mul "0.01" "0.01"
                         ]
                     )
-            , U.test "negate and abs leave the digits alone" <| \_ ->
+            , Test.test "negate and abs leave the digits alone" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "-1.5", Just "1.5", Just "1.5", Just "0" ]
                         [ Maybe.map (text << BigDecimal.negate) (dec "1.5")
@@ -135,7 +135,7 @@ decimalsSuite =
                         , Just (text (BigDecimal.negate BigDecimal.zero))
                         ]
                     )
-            , U.test "powBy is exact however many digits it takes" <| \_ ->
+            , Test.test "powBy is exact however many digits it takes" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "1.62889462677744140625", Just "1", Just "0.125" ]
                         [ Maybe.map (text << BigDecimal.powBy 10) (dec "1.05")
@@ -145,12 +145,12 @@ decimalsSuite =
                     )
             -- The documented refusal: a negative exponent that does not
             -- terminate is zero, and divByTo is the way to ask for it.
-            , U.test "and a negative exponent that does not terminate is zero" <| \_ ->
+            , Test.test "and a negative exponent that does not terminate is zero" <| \_ ->
                 Task.succeed
                     (Expect.equal (Just "0")
                         (Maybe.map (text << BigDecimal.powBy -1) (dec "3"))
                     )
-            , U.test "sum adds a column up, and an empty one to zero" <| \_ ->
+            , Test.test "sum adds a column up, and an empty one to zero" <| \_ ->
                 Task.succeed
                     (Expect.equal [ "0.3", "66.9", "0", "0" ]
                         [ sumOf [ "0.1", "0.1", "0.1" ]
@@ -160,7 +160,7 @@ decimalsSuite =
                         ]
                     )
             -- DIVIDING EXACTLY
-            , U.test "an exact division comes out" <| \_ ->
+            , Test.test "an exact division comes out" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just "0.125", Just "0.5", Just "0.021875", Just "0.00016", Just "-0.875" ]
@@ -171,7 +171,7 @@ decimalsSuite =
                         , div "-7" "8"
                         ]
                     )
-            , U.test "an inexact one is Nothing rather than a wrong answer" <| \_ ->
+            , Test.test "an inexact one is Nothing rather than a wrong answer" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Nothing, Nothing, Nothing ]
                         [ div "1" "3"
@@ -179,7 +179,7 @@ decimalsSuite =
                         , div "10" "3"
                         ]
                     )
-            , U.test "so is a division by zero, in either shape" <| \_ ->
+            , Test.test "so is a division by zero, in either shape" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Nothing, Nothing, Nothing ]
                         [ div "1" "0"
@@ -189,7 +189,7 @@ decimalsSuite =
                             |> Maybe.map text
                         ]
                     )
-            , U.test "a divisor of only twos and fives terminates however big" <| \_ ->
+            , Test.test "a divisor of only twos and fives terminates however big" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just "0.0000000000000000000000000000007888609052210118054117285652827862296732064351090230047702789306640625"
@@ -201,7 +201,7 @@ decimalsSuite =
                         , div "100000" "1000"
                         ]
                     )
-            , U.test "the terminating test survives a common factor" <| \_ ->
+            , Test.test "the terminating test survives a common factor" <| \_ ->
                 Task.succeed
                     -- 6 has a 3 in it, but the 3 cancels, so 3/6 terminates
                     -- and 1/6 does not.
@@ -213,7 +213,7 @@ decimalsSuite =
                         ]
                     )
             -- DIVIDING TO A NUMBER OF PLACES
-            , U.test "a division to places always has an answer" <| \_ ->
+            , Test.test "a division to places always has an answer" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just "0.33333", Just "-0.33333", Just "3.14285714285714285714" ]
@@ -222,7 +222,7 @@ decimalsSuite =
                         , divTo 20 HalfEven "22" "7"
                         ]
                     )
-            , U.test "it rounds once, at the place asked for" <| \_ ->
+            , Test.test "it rounds once, at the place asked for" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just "6148914691236517205.666666666666666666666666666667"
@@ -238,7 +238,7 @@ decimalsSuite =
             -- own, and Ceiling and Floor are the two that notice. Four
             -- combinations, so that a divisor's sign cannot be quietly
             -- ignored.
-            , U.test "and it knows which way a quotient of two negatives leans" <| \_ ->
+            , Test.test "and it knows which way a quotient of two negatives leans" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just "-0.33333", Just "-0.33334", Just "0.33334", Just "0.33333" ]
@@ -248,7 +248,7 @@ decimalsSuite =
                         , divTo 5 Floor "-1" "-3"
                         ]
                     )
-            , U.test "as do Up and Down, which is the same question backwards" <| \_ ->
+            , Test.test "as do Up and Down, which is the same question backwards" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just "-0.33334", Just "-0.33333", Just "0.875", Just "-0.875" ]
@@ -265,7 +265,7 @@ decimalsSuite =
             -- functions and the thing division cannot do -- three shares of
             -- ten pounds come to 9.99 or 10.02 whichever way they are
             -- rounded, and never to ten.
-            , U.test "allocate gives the odd unit to the earliest parts" <| \_ ->
+            , Test.test "allocate gives the odd unit to the earliest parts" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just [ "3.34", "3.33", "3.33" ]
@@ -279,7 +279,7 @@ decimalsSuite =
                         , split 2 4 "10.00"
                         ]
                     )
-            , U.test "which is a cent no rounding mode can find" <| \_ ->
+            , Test.test "which is a cent no rounding mode can find" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "9.99", Just "9.99", Just "10.02", Just "10" ]
                         [ threeShares HalfUp
@@ -288,7 +288,7 @@ decimalsSuite =
                         , splitSum 2 3 "10.00"
                         ]
                     )
-            , U.test "the parts add back up whatever the total was" <| \_ ->
+            , Test.test "the parts add back up whatever the total was" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "1", Just "0.05", Just "-10", Just "0" ]
                         [ splitSum 2 7 "1.00"
@@ -297,10 +297,10 @@ decimalsSuite =
                         , splitSum 2 3 "0"
                         ]
                     )
-            , U.test "a negative total splits away from zero, the same way" <| \_ ->
+            , Test.test "a negative total splits away from zero, the same way" <| \_ ->
                 Task.succeed
                     (Expect.equal (Just [ "-3.34", "-3.33", "-3.33" ]) (split 2 3 "-10.00"))
-            , U.test "places names the smallest unit, and it may be a coarse one" <| \_ ->
+            , Test.test "places names the smallest unit, and it may be a coarse one" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just [ "34", "33", "33" ], Just [ "200", "200", "100" ] ]
@@ -308,7 +308,7 @@ decimalsSuite =
                         , split -2 3 "500"
                         ]
                     )
-            , U.test "and a total that is not whole units is refused, not rounded" <| \_ ->
+            , Test.test "and a total that is not whole units is refused, not rounded" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Nothing, Nothing, Nothing, Just [ "0", "0", "0" ] ]
                         [ split 2 3 "10.005"
@@ -317,7 +317,7 @@ decimalsSuite =
                         , split 2 3 "0"
                         ]
                     )
-            , U.test "allocateBy shares a total out in proportion" <| \_ ->
+            , Test.test "allocateBy shares a total out in proportion" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just [ "8.96", "0.74", "0.3" ]
@@ -329,7 +329,7 @@ decimalsSuite =
                         , splitBy 2 [ "1", "2" ] "0.03"
                         ]
                     )
-            , U.test "and those parts add back up too" <| \_ ->
+            , Test.test "and those parts add back up too" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "10", Just "-10", Just "0.03", Just "0" ]
                         [ splitBySum 2 [ "59.97", "4.95", "1.98" ] "10.00"
@@ -338,7 +338,7 @@ decimalsSuite =
                         , splitBySum 2 [ "59.97", "4.95", "1.98" ] "0"
                         ]
                     )
-            , U.test "weights are relative, and the scales they are written at do not matter" <| \_ ->
+            , Test.test "weights are relative, and the scales they are written at do not matter" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just [ "2.5", "2.5", "5" ]
@@ -350,13 +350,13 @@ decimalsSuite =
                         , splitBy 2 [ "0.5", "0.25" ] "10.00"
                         ]
                     )
-            , U.test "equal weights are the split allocate makes" <| \_ ->
+            , Test.test "equal weights are the split allocate makes" <| \_ ->
                 Task.succeed
                     (Expect.equal (split 2 3 "0.05") (splitBy 2 [ "1", "1", "1" ] "0.05"))
-            , U.test "a weight of nothing is given nothing" <| \_ ->
+            , Test.test "a weight of nothing is given nothing" <| \_ ->
                 Task.succeed
                     (Expect.equal (Just [ "0.02", "0", "0.01" ]) (splitBy 2 [ "1", "0", "1" ] "0.03"))
-            , U.test "and weights that name no share at all are refused" <| \_ ->
+            , Test.test "and weights that name no share at all are refused" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Nothing, Nothing, Nothing, Nothing ]
                         [ splitBy 2 [] "1.00"
@@ -368,7 +368,7 @@ decimalsSuite =
             -- The shares are only exact if the division under them is. This
             -- total is past 2^53, where a Float would put the point in the
             -- wrong place and the parts would stop adding up.
-            , U.test "a total far past what a Float holds still adds back up" <| \_ ->
+            , Test.test "a total far past what a Float holds still adds back up" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         { parts = Just [ "41152263004115226300411522630", "82304526008230452600823045260" ]
@@ -379,7 +379,7 @@ decimalsSuite =
                         }
                     )
             -- ROUNDING
-            , U.test "Up and Down ignore how close it was" <| \_ ->
+            , Test.test "Up and Down ignore how close it was" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ [ "3", "4", "-3", "3", "3", "-3", "-3" ]
@@ -387,7 +387,7 @@ decimalsSuite =
                         ]
                         [ roundRow Up, roundRow Down ]
                     )
-            , U.test "Ceiling and Floor mind the sign of the number" <| \_ ->
+            , Test.test "Ceiling and Floor mind the sign of the number" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ [ "3", "4", "-2", "3", "3", "-2", "-2" ]
@@ -395,7 +395,7 @@ decimalsSuite =
                         ]
                         [ roundRow Ceiling, roundRow Floor ]
                     )
-            , U.test "the three halves differ only on a tie" <| \_ ->
+            , Test.test "the three halves differ only on a tie" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ [ "3", "4", "-3", "2", "3", "-3", "-2" ]
@@ -407,14 +407,14 @@ decimalsSuite =
             -- The example that makes the case for the whole module: as a
             -- Float, 2.675 is really 2.67499999999999982..., so rounding it
             -- gives 2.67 and everyone blames the rounding.
-            , U.test "2.675 rounds up, because here it really is 2.675" <| \_ ->
+            , Test.test "2.675 rounds up, because here it really is 2.675" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "2.68", Just "2.67" ]
                         [ Maybe.map (text << BigDecimal.roundTo 2 HalfUp) (dec "2.675")
                         , Maybe.map (text << BigDecimal.roundTo 2 HalfUp) (BigDecimal.fromFloat 2.675)
                         ]
                     )
-            , U.test "rounding to more places than there are does nothing" <| \_ ->
+            , Test.test "rounding to more places than there are does nothing" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "1.5", Just "1.5", Just "0" ]
                         [ Maybe.map (text << BigDecimal.roundTo 9 HalfEven) (dec "1.5")
@@ -422,7 +422,7 @@ decimalsSuite =
                         , Just (text (BigDecimal.roundTo 4 HalfUp BigDecimal.zero))
                         ]
                     )
-            , U.test "negative places round to tens and hundreds" <| \_ ->
+            , Test.test "negative places round to tens and hundreds" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "12000", Just "13000", Just "0" ]
                         [ Maybe.map (text << BigDecimal.roundTo -3 HalfUp) (dec "12345")
@@ -431,7 +431,7 @@ decimalsSuite =
                         ]
                     )
             -- READING
-            , U.test "the shapes a person writes" <| \_ ->
+            , Test.test "the shapes a person writes" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just "1.5", Just "-0.001", Just "1500", Just "0.0015", Just "42", Just "0.5" ]
@@ -446,7 +446,7 @@ decimalsSuite =
             -- The sign on the mantissa is the one BigInt reads, and a plus
             -- there means the same as no sign at all -- but only one of it,
             -- and only up against the digits.
-            , U.test "a leading plus means positive here too" <| \_ ->
+            , Test.test "a leading plus means positive here too" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just "2.5", Just "0.0015", Just "0", Nothing, Nothing, Nothing ]
@@ -458,7 +458,7 @@ decimalsSuite =
                         , decimalOf "+"
                         ]
                     )
-            , U.test "an underscore between two digits is a separator" <| \_ ->
+            , Test.test "an underscore between two digits is a separator" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "1000.0001", Just "1000000", Just "10", Just "10000000000" ]
                         [ decimalOf "1_000.000_1"
@@ -470,7 +470,7 @@ decimalsSuite =
             -- The whole text is scanned before it is split at the point and
             -- the e, so an underscore beside either cannot slip between two
             -- digits when the pieces are joined back up.
-            , U.test "and one beside the point, the sign or the e is not" <| \_ ->
+            , Test.test "and one beside the point, the sign or the e is not" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing ]
                         [ decimalOf "1_.5"
@@ -483,7 +483,7 @@ decimalsSuite =
                         , decimalOf "_"
                         ]
                     )
-            , U.test "and nonsense is Nothing, not zero" <| \_ ->
+            , Test.test "and nonsense is Nothing, not zero" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing ]
@@ -497,13 +497,13 @@ decimalsSuite =
                         , decimalOf "0x10"
                         ]
                     )
-            , U.test "a big value goes in and comes back out whole" <| \_ ->
+            , Test.test "a big value goes in and comes back out whole" <| \_ ->
                 Task.succeed
                     (Expect.equal (Just "123456789012345678901234567890.0987654321")
                         (decimalOf "123456789012345678901234567890.0987654321")
                     )
             -- WRITING
-            , U.test "toString writes it out in full, with no exponent" <| \_ ->
+            , Test.test "toString writes it out in full, with no exponent" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "0.000000001", Just "1500", Just "-0.5", Just "0" ]
                         [ decimalOf "1e-9"
@@ -512,7 +512,7 @@ decimalsSuite =
                         , decimalOf "0.0"
                         ]
                     )
-            , U.test "toStringWithPlaces is where the padding lives" <| \_ ->
+            , Test.test "toStringWithPlaces is where the padding lives" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just "1.50", Just "0.00", Just "-0.50", Just "2", Just "1.00" ]
@@ -523,14 +523,14 @@ decimalsSuite =
                         , Maybe.map (BigDecimal.toStringWithPlaces 2) (dec "1")
                         ]
                     )
-            , U.test "and it rounds half-even when there are too many" <| \_ ->
+            , Test.test "and it rounds half-even when there are too many" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "2.68", Just "2.66" ]
                         [ Maybe.map (BigDecimal.toStringWithPlaces 2) (dec "2.675001")
                         , Maybe.map (BigDecimal.toStringWithPlaces 2) (dec "2.665")
                         ]
                     )
-            , U.test "toStringWithPlacesUsing is the same function, told which way" <| \_ ->
+            , Test.test "toStringWithPlacesUsing is the same function, told which way" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just "2.35", Just "2.34", Just "-1.01", Just "-1.00", Just "0.13", Just "0.12" ]
@@ -544,7 +544,7 @@ decimalsSuite =
                     )
             -- The plain one is this one with HalfEven, so the two agree
             -- wherever the mode does and only there.
-            , U.test "and the plain one is it with half-even" <| \_ ->
+            , Test.test "and the plain one is it with half-even" <| \_ ->
                 Task.succeed
                     (Expect.equal [ True, True, True, False ]
                         [ sameEitherWay 2 HalfEven "2.345"
@@ -556,7 +556,7 @@ decimalsSuite =
             -- Python writes this one "-0.00", because its zero carries a sign.
             -- Ours does not: normalization leaves one zero and it is positive,
             -- which is the price of `==` meaning numeric equality.
-            , U.test "a value that rounds away to nothing loses its sign with it" <| \_ ->
+            , Test.test "a value that rounds away to nothing loses its sign with it" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "0.00", Just "0" ]
                         [ Maybe.map (BigDecimal.toStringWithPlaces 2) (dec "-0.001")
@@ -564,7 +564,7 @@ decimalsSuite =
                         ]
                     )
             -- THE OTHER NUMERIC TYPES
-            , U.test "fromFloat gives the double, not the number that was typed" <| \_ ->
+            , Test.test "fromFloat gives the double, not the number that was typed" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just "0.1000000000000000055511151231257827021181583404541015625"
@@ -578,14 +578,14 @@ decimalsSuite =
                         , Maybe.map text (BigDecimal.fromFloat -0.5)
                         ]
                     )
-            , U.test "and refuses what is not a number at all" <| \_ ->
+            , Test.test "and refuses what is not a number at all" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Nothing, Nothing ]
                         [ Maybe.map text (BigDecimal.fromFloat (0 / 0))
                         , Maybe.map text (BigDecimal.fromFloat (1 / 0))
                         ]
                     )
-            , U.test "toFloat is the lossy direction, and rounds to the nearest" <| \_ ->
+            , Test.test "toFloat is the lossy direction, and rounds to the nearest" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just 0.1, Just 1.5, Just 0, Just -0.001 ]
                         [ Maybe.map BigDecimal.toFloat (dec "0.1")
@@ -594,7 +594,7 @@ decimalsSuite =
                         , Maybe.map BigDecimal.toFloat (dec "-0.001")
                         ]
                     )
-            , U.test "toBigInt truncates toward zero" <| \_ ->
+            , Test.test "toBigInt truncates toward zero" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "-3", Just "3", Just "0", Just "100" ]
                         [ Maybe.map (BigInt.toString << BigDecimal.toBigInt) (dec "-3.7")
@@ -603,7 +603,7 @@ decimalsSuite =
                         , Maybe.map (BigInt.toString << BigDecimal.toBigInt) (dec "100")
                         ]
                     )
-            , U.test "toInt refuses a fraction rather than rounding it away" <| \_ ->
+            , Test.test "toInt refuses a fraction rather than rounding it away" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Nothing, Just 2, Just 2, Nothing ]
                         [ Maybe.andThen BigDecimal.toInt (dec "2.5")
@@ -612,7 +612,7 @@ decimalsSuite =
                         , Maybe.andThen BigDecimal.toInt (dec "1e30")
                         ]
                     )
-            , U.test "isInteger asks the same question of the value, not the text" <| \_ ->
+            , Test.test "isInteger asks the same question of the value, not the text" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just True, Just True, Just False, Just True ]
                         [ Maybe.map BigDecimal.isInteger (dec "2.00")
@@ -621,7 +621,7 @@ decimalsSuite =
                         , Just (BigDecimal.isInteger BigDecimal.zero)
                         ]
                     )
-            , U.test "a BigInt goes in and comes back unchanged" <| \_ ->
+            , Test.test "a BigInt goes in and comes back unchanged" <| \_ ->
                 Task.succeed
                     (Expect.equal (Just "18446744073709551617")
                         (BigInt.fromString "18446744073709551617"
@@ -629,7 +629,7 @@ decimalsSuite =
                         )
                     )
             -- COMPARING AND MOVING
-            , U.test "max and min stand in for the Basics pair" <| \_ ->
+            , Test.test "max and min stand in for the Basics pair" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "1.51", Just "1.5", Just "-1.5" ]
                         [ Maybe.map2 BigDecimal.max (dec "1.5") (dec "1.51") |> Maybe.map text
@@ -644,7 +644,7 @@ decimalsSuite =
             -- loop in the implementation runs a few thousand times: the
             -- doubling in `fromFloat`, the trailing-zero stripping in the
             -- constructor, the long division in `divByTo`.
-            , U.test "the smallest double there is converts exactly" <| \_ ->
+            , Test.test "the smallest double there is converts exactly" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         -- 5e-324 is 2^-1074, so it needs 1074 decimal places
@@ -655,34 +655,34 @@ decimalsSuite =
                         , Maybe.map (\d -> d == BigDecimal.powBy -1074 (BigDecimal.fromInt 2)) (BigDecimal.fromFloat 5.0e-324)
                         ]
                     )
-            , U.test "ten thousand trailing zeroes come off, and go back on" <| \_ ->
+            , Test.test "ten thousand trailing zeroes come off, and go back on" <| \_ ->
                 Task.succeed
                     (Expect.equal [ -10000, 10001 ]
                         [ BigDecimal.scale (BigDecimal.powBy 10000 (BigDecimal.fromInt 10))
                         , String.count (text (BigDecimal.powBy 10000 (BigDecimal.fromInt 10)))
                         ]
                     )
-            , U.test "a third to sixty places is sixty threes" <| \_ ->
+            , Test.test "a third to sixty places is sixty threes" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         (Just ("0." ++ String.repeat 60 "3"))
                         (divTo 60 HalfEven "1" "3")
                     )
-            , U.test "past a double's range toFloat gives an infinity, not a Nothing" <| \_ ->
+            , Test.test "past a double's range toFloat gives an infinity, not a Nothing" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just True, Just True ]
                         [ Maybe.map (Basics.isInfinite << BigDecimal.toFloat) (dec "1e400")
                         , Maybe.map (\d -> BigDecimal.toFloat d == 0) (dec "1e-400")
                         ]
                     )
-            , U.test "an exponent may carry its own plus sign" <| \_ ->
+            , Test.test "an exponent may carry its own plus sign" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "100000", Just "100000" ]
                         [ decimalOf "1e+5"
                         , decimalOf "1E5"
                         ]
                     )
-            , U.test "movePointBy multiplies by 10^k" <| \_ ->
+            , Test.test "movePointBy multiplies by 10^k" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "150", Just "0.015", Just "1.5", Just "0" ]
                         [ Maybe.map (text << BigDecimal.movePointBy 2) (dec "1.5")
@@ -691,7 +691,7 @@ decimalsSuite =
                         , Just (text (BigDecimal.movePointBy 5 BigDecimal.zero))
                         ]
                     )
-            , U.test "isZero and isNegative" <| \_ ->
+            , Test.test "isZero and isNegative" <| \_ ->
                 Task.succeed
                     (Expect.equal [ True, False, True, False, False ]
                         [ BigDecimal.isZero BigDecimal.zero
@@ -701,7 +701,7 @@ decimalsSuite =
                         , BigDecimal.isNegative BigDecimal.one
                         ]
                     )
-            , U.test "the shapes at the edge of what a person writes" <| \_ ->
+            , Test.test "the shapes at the edge of what a person writes" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Just "1", Just "-0.5", Just "0.5", Just "1", Just "100000", Just "100000", Just "7.5", Just "-0.000000001", Just "0.00123" ]
@@ -716,7 +716,7 @@ decimalsSuite =
                         , decimalOf "123e-5"
                         ]
                     )
-            , U.test "and the shapes that are not numbers" <| \_ ->
+            , Test.test "and the shapes that are not numbers" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Nothing, Nothing, Nothing, Nothing ]
                         [ decimalOf "e5"
@@ -728,7 +728,7 @@ decimalsSuite =
             -- A comma is a thousand in one country and a decimal point in
             -- another, and the text cannot say which. The doc comment gives
             -- the recipe for a caller who knows; here it is, run once.
-            , U.test "a comma is refused in either role, and normalized by the caller" <| \_ ->
+            , Test.test "a comma is refused in either role, and normalized by the caller" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Nothing, Nothing, Nothing, Just "1234.56" ]
                         [ decimalOf "1,234.56"
@@ -740,7 +740,7 @@ decimalsSuite =
             -- Every divisor above is a whole number. These are not, or have
             -- their zeroes folded into the scale, so the terminating test
             -- and the result's scale both have a divisor scale to account for.
-            , U.test "a divisor with a point, or a negative scale" <| \_ ->
+            , Test.test "a divisor with a point, or a negative scale" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "2", Just "3", Just "0.4", Just "0.005", Just "1000000", Nothing, Just "0", Just "3.33333" ]
                         [ div "1" "0.5"
@@ -753,7 +753,7 @@ decimalsSuite =
                         , divTo 5 HalfEven "1" "0.3"
                         ]
                     )
-            , U.test "arithmetic on negative scales" <| \_ ->
+            , Test.test "arithmetic on negative scales" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "1000.001", Just "1000000", Just "101000" ]
                         [ add "1e3" "0.001"
@@ -761,14 +761,14 @@ decimalsSuite =
                         , add "1e3" "1e5"
                         ]
                     )
-            , U.test "compare across a negative scale" <| \_ ->
+            , Test.test "compare across a negative scale" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just GT, Just LT ]
                         [ cmp "1e3" "999.9"
                         , cmp "-1e3" "-999.9"
                         ]
                     )
-            , U.test "toInt and toBigInt widen a negative scale back out" <| \_ ->
+            , Test.test "toInt and toBigInt widen a negative scale back out" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "1000", Just "-2", Just "1000", Just "-2" ]
                         [ Maybe.map String.fromInt (Maybe.andThen BigDecimal.toInt (dec "1e3"))
@@ -777,7 +777,7 @@ decimalsSuite =
                         , Maybe.map (BigInt.toString << BigDecimal.toBigInt) (dec "-2.00")
                         ]
                     )
-            , U.test "powBy on a fraction, a negative, and zero" <| \_ ->
+            , Test.test "powBy on a fraction, a negative, and zero" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "4", Just "2.5", Just "-3.375", Just "0", Just "1" ]
                         [ Maybe.map (text << BigDecimal.powBy -2) (dec "0.5")
@@ -787,7 +787,7 @@ decimalsSuite =
                         , Just (text (BigDecimal.powBy 0 BigDecimal.zero))
                         ]
                     )
-            , U.test "fromInt and fromBigInt fold trailing zeroes into the scale" <| \_ ->
+            , Test.test "fromInt and fromBigInt fold trailing zeroes into the scale" <| \_ ->
                 Task.succeed
                     (Expect.equal [ -2, -40, 0 ]
                         [ BigDecimal.scale (BigDecimal.fromInt 100)
@@ -795,7 +795,7 @@ decimalsSuite =
                         , BigDecimal.scale (BigDecimal.fromBigInt BigInt.zero)
                         ]
                     )
-            , U.test "a rounding that carries into a new digit" <| \_ ->
+            , Test.test "a rounding that carries into a new digit" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "10.00", Just "1.00", Just "-1.00", Just "100", Just "10", Just "100" ]
                         [ Maybe.map (BigDecimal.toStringWithPlaces 2) (dec "9.995")
@@ -806,7 +806,7 @@ decimalsSuite =
                         , Maybe.map (BigDecimal.toStringWithPlaces 0) (dec "99.5")
                         ]
                     )
-            , U.test "negative places in toStringWithPlaces write the zeroes out" <| \_ ->
+            , Test.test "negative places in toStringWithPlaces write the zeroes out" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "12300", Just "12400", Just "200", Just "0" ]
                         [ Maybe.map (BigDecimal.toStringWithPlaces -2) (dec "12345")
@@ -815,7 +815,7 @@ decimalsSuite =
                         , Maybe.map (text << BigDecimal.roundTo -3 HalfUp) (dec "100")
                         ]
                     )
-            , U.test "divByTo carries, and divides zero" <| \_ ->
+            , Test.test "divByTo carries, and divides zero" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "10", Just "0", Just "0.1" ]
                         [ divTo 2 HalfEven "9.999" "1"
@@ -823,27 +823,27 @@ decimalsSuite =
                         , divTo 1 HalfEven "0.05" "0.5"
                         ]
                     )
-            , U.test "fromFloat of a negative zero, and of a big negative" <| \_ ->
+            , Test.test "fromFloat of a negative zero, and of a big negative" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just "0", Just "-1000000000000000019884624838656" ]
                         [ Maybe.map text (BigDecimal.fromFloat -0.0)
                         , Maybe.map text (BigDecimal.fromFloat -1.0e30)
                         ]
                     )
-            , U.test "toFloat rounds a long fraction to the nearest double" <| \_ ->
+            , Test.test "toFloat rounds a long fraction to the nearest double" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Just 0.1, Just 1.0e21 ]
                         [ Maybe.map BigDecimal.toFloat (dec "0.1000000000000000000000000000000000000000000000000000001")
                         , Maybe.map BigDecimal.toFloat (dec "1000000000000000000000")
                         ]
                     )
-            , U.test "a hundred-thousand-place exponent writes every zero" <| \_ ->
+            , Test.test "a hundred-thousand-place exponent writes every zero" <| \_ ->
                 Task.succeed
                     (Expect.equal (Just 100002) (Maybe.map String.count (decimalOf "1e-100000")))
             -- The bounded reader counts the digits toString would write,
             -- from the text alone, so the exponent cannot turn thirteen
             -- characters into ten billion digits.
-            , U.test "fromStringWithin counts the digits toString would write" <| \_ ->
+            , Test.test "fromStringWithin counts the digits toString would write" <| \_ ->
                 Task.succeed
                     (Expect.equal [ Ok "0.00123", Ok "1000", Ok "1.5", Ok "0", Ok "1", Ok "-0.5", Ok "0.000000001" ]
                         [ within 6 "0.00123"
@@ -855,7 +855,7 @@ decimalsSuite =
                         , within 10 "1e-9"
                         ]
                     )
-            , U.test "and refuses one digit over" <| \_ ->
+            , Test.test "and refuses one digit over" <| \_ ->
                 Task.succeed
                     (Expect.equal
                         [ Err (TooLong { digits = 6, limit = 5 })
@@ -873,7 +873,7 @@ decimalsSuite =
                         , within 1 "1e"
                         ]
                     )
-            , U.test "an exponent beyond an Int is still just too long" <| \_ ->
+            , Test.test "an exponent beyond an Int is still just too long" <| \_ ->
                 Task.succeed
                     (Expect.equal [ True, True ]
                         [ isTooLong (within 10 "1e99999999999999999999")

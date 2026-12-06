@@ -1,4 +1,4 @@
-module Test.Crypto exposing (tests)
+module Test.Crypto exposing (suites)
 
 {-|-}
 
@@ -7,7 +7,8 @@ import Math
 import Expect
 import Array exposing (..)
 import Maybe exposing (Maybe(..))
-import Test.Runner.Effectful exposing (fuzz, describe, concat, test, run)
+import Effectful exposing (concat, describe, test, within)
+import Test as Suites exposing (Suite)
 import Await exposing (await, awaitError, differentJwk, sameJwk)
 import Task exposing ( Task )
 import Crypto
@@ -15,37 +16,41 @@ import Bytes exposing ( Bytes )
 import Bytes.Decode
 
 
-{-| All tests on the node platform for the `Crypto` module
+{-| All tests on the node platform for the `Crypto` module: `Crypto`'s tests, given a secure context or the host's endianness by their
+suite, one test for each kind of key or value (`Effectful`).
 -}
-tests : Test.Runner.Effectful.Test
-tests = 
-    concat 
-        [ await Crypto.getSecureContext 
-            "`Crypto.getSecureContext` successfully runs and returns a value" 
-            (\secureContext ->
-                concat 
-                    [ uuidTests secureContext
-                    , rsaOaepKeyTests secureContext
-                    , aesCtrTests secureContext
-                    , aesCbcTests secureContext
-                    , aesGcmTests secureContext
-                    , rsaSsaPkcs1V1_5KeyTests secureContext
-                    , hmacTests secureContext
-                    , rsaPssTests secureContext
-                    , ecdsaTests secureContext
-                    , ed25519Tests secureContext
-                    , digestTests secureContext
-                    , pbkdf2Tests secureContext
-                    ]
-            )
-        , await Bytes.getHostEndianness
-            "Get host endianness for required tests" 
-            (\endianness ->
-                concat 
-                    [ randomValueTests endianness
-                    ]
-            )
-        ]
+suites : Array Suite
+suites =
+    [ Suites.suite
+        { name = "Crypto"
+        , setUpSuite = Crypto.getSecureContext |> Task.mapError (\_ -> "`Crypto.getSecureContext` failed")
+        , tearDownSuite = Suites.noTearDown
+        , setUp = Task.succeed
+        , tearDown = Suites.noTearDown
+        , tests =
+            [ within "UUID" uuidTests
+            , within "RSA-OAEP" rsaOaepKeyTests
+            , within "AES-CTR" aesCtrTests
+            , within "AES-CBC" aesCbcTests
+            , within "AES-GCM" aesGcmTests
+            , within "RSASSA-PKCS1-v1_5" rsaSsaPkcs1V1_5KeyTests
+            , within "HMAC" hmacTests
+            , within "RSA-PSS" rsaPssTests
+            , within "ECDSA" ecdsaTests
+            , within "Ed25519" ed25519Tests
+            , within "digests" digestTests
+            , within "PBKDF2" pbkdf2Tests
+            ]
+        }
+    , Suites.suite
+        { name = "Crypto random values"
+        , setUpSuite = Bytes.getHostEndianness
+        , tearDownSuite = Suites.noTearDown
+        , setUp = Task.succeed
+        , tearDown = Suites.noTearDown
+        , tests = [ within "random values" randomValueTests ]
+        }
+    ]
 
 
 
@@ -72,7 +77,7 @@ type alias RandomValueTestsHelper x n =
 
 {-| Tests for all the random value generation functions
 -}
-randomValueTests : Bytes.Endianness -> Test.Runner.Effectful.Test
+randomValueTests : Bytes.Endianness -> Effectful.Test
 randomValueTests endianness =
     concat
         [ randomValueTestsHelper 
@@ -134,7 +139,7 @@ randomValueTests endianness =
 
 {-| A helper for generating tests for the random value functions.
 -}
-randomValueTestsHelper : (Eq n, Ord n, Inspect n) => Bytes.Endianness -> RandomValueTestsHelper x n -> Test.Runner.Effectful.Test
+randomValueTestsHelper : (Eq n, Ord n, Inspect n) => Bytes.Endianness -> RandomValueTestsHelper x n -> Effectful.Test
 randomValueTestsHelper endianness { label, generator, decoder, min, max, maximumPossibleValues } =
     concat
         [ await
@@ -209,7 +214,7 @@ randomValueTestsHelper endianness { label, generator, decoder, min, max, maximum
 
 
 {-|-}
-uuidTests : Crypto.SecureContext -> Test.Runner.Effectful.Test
+uuidTests : Crypto.SecureContext -> Effectful.Test
 uuidTests secureContext =
     concat
         [ await 

@@ -1,4 +1,4 @@
-module Test.Contracts exposing (tests)
+module Test.Contracts exposing (suites)
 
 {-| The refined signatures `core` trusts (geng-lang review-2026-11-21 §8.4):
 each `@prim` and `@externPure` whose signature has a predicate is a promise
@@ -29,22 +29,30 @@ import Test exposing (..)
 import UInt8
 
 
-tests : Test
-tests =
-    describe "core's trusted promises, at the ends of what they ask"
-        [ describe "Array" arrays
-        , describe "Array.Builder and its transient" builders
-        , describe "Bytes" bytes
-        , describe "Bytes.Owned" owned
-        , describe "Bytes.Builder, Encode and Decode" codecs
-        , describe "String" strings
-        ]
+suites : Array Test.Suite
+suites =
+    [ Test.suite
+        { name = "core's trusted promises, at the ends of what they ask"
+        , setUpSuite = Test.noSuiteFixture
+        , tearDownSuite = Test.noTearDown
+        , setUp = Test.noFixture
+        , tearDown = Test.noTearDown
+        , tests =
+            [ group "Array" arrays
+            , group "Array.Builder and its transient" builders
+            , group "Bytes" bytes
+            , group "Bytes.Owned" owned
+            , group "Bytes.Builder, Encode and Decode" codecs
+            , group "String" strings
+            ]
+        }
+    ]
 
 
 {-| Each case a name and whether the promise held. -}
-holds : String -> Bool -> Test
+holds : String -> Bool -> Test {}
 holds name ok =
-    test name <| \_ -> Expect.equal True ok
+    pure name <| \_ -> Expect.equal True ok
 
 
 three : Array Int
@@ -52,7 +60,7 @@ three =
     [ 10, 20, 30 ]
 
 
-arrays : Array Test
+arrays : Array (Test {})
 arrays =
     [ holds "unsafeGet (get) at the first and the last index" (Array.get 0 three == Just 10 && Array.get 2 three == Just 30)
     , holds "primNewOrCrash (range) is empty, then filled" (Array.length (Array.range 1 0) == 0 && Array.range 5 5 == [ 5 ] && Array.range 0 2 == [ 0, 1, 2 ])
@@ -80,7 +88,7 @@ spanHolds from stop length r =
     from <= r && (r == from || (r <= stop && r <= length))
 
 
-builders : Array Test
+builders : Array (Test {})
 builders =
     [ holds "fromArray and toArray keep the length" (Builder.length (builderOf three) == 3 && Builder.toArray (builderOf three) == three && Array.length (Builder.toArray (builderOf [])) == 0)
     , holds "primPushUtf8 (pushUtf8) adds one to four bytes, at each length's ends and past them"
@@ -149,7 +157,7 @@ abc =
     Bytes.fromUInt8s (Array.map UInt8.fromInt [ 1, 2, 3 ])
 
 
-bytes : Array Test
+bytes : Array (Test {})
 bytes =
     [ holds "primNewOrCrash, primSetBytes, primArrGet and primToBytes (flatten) at full length and of nothing"
         (Bytes.length (Bytes.flatten [ abc, Bytes.empty, abc ]) == 6 && Bytes.length (Bytes.flatten []) == 0)
@@ -174,7 +182,7 @@ ownedOf values =
     Owned.fromBuilder (builderOf (Array.map UInt8.fromInt values))
 
 
-owned : Array Test
+owned : Array (Test {})
 owned =
     [ holds "primGetU8 (get) at the first and the last index" (Owned.get 0 (ownedOf [ 1, 2, 3 ]) == Just (UInt8.fromInt 1) && Owned.get 2 (ownedOf [ 1, 2, 3 ]) == Just (UInt8.fromInt 3))
     , holds "primAppendTo (appendTo) of all and of none"
@@ -184,7 +192,7 @@ owned =
     ]
 
 
-codecs : Array Test
+codecs : Array (Test {})
 codecs =
     [ holds "Bytes.Builder's primNewOrCrash, primSetBytes and primToBytes (append, toBytes)"
         (Bytes.length (BytesBuilder.toBytes (BytesBuilder.append abc (BytesBuilder.empty 0))) == 3 && Bytes.length (BytesBuilder.toBytes (BytesBuilder.empty 0)) == 0)
@@ -209,7 +217,7 @@ indexHolds s found =
             True
 
 
-strings : Array Test
+strings : Array (Test {})
 strings =
     [ holds "split's at least one piece, of nothing and at either end"
         (Array.length (String.split "," "") >= 1 && Array.length (String.split "," ",") == 2 && Array.length (String.split "," "a,") == 2 && Array.length (String.split ",," "a") == 1)

@@ -1,4 +1,4 @@
-module Test.CodeGen exposing (tests)
+module Test.CodeGen exposing (suites)
 
 import Basics exposing (..)
 import Expect
@@ -49,45 +49,46 @@ caseQualified =
             0
 
 
-tests : Test
-tests =
+suites : Array Test.Suite
+suites =
     let
         -- We don't strictly speaking need annotations in this let-expression,
         -- but having these here exercises the parser to avoid regressions like
         -- https://github.com/gren-lang/gren-compiler/issues/1535
-        underscores : Test
+        underscores : Test {}
         underscores =
-            describe "Underscores"
-                [ test "case" <| \{} -> Expect.equal 42 (caseUnderscore (Just 42))
-                , test "pattern" <| \{} -> Expect.equal 42 patternUnderscore
-                ]
+            group "Underscores"
+                [ pure "case" <| \{} -> Expect.equal 42 (caseUnderscore (Just 42)), pure "pattern" <| \{} -> Expect.equal 42 patternUnderscore ]
 
-        qualifiedPatterns : Test
+        qualifiedPatterns : Test {}
         qualifiedPatterns =
-            describe "Qualified Patterns"
-                [ test "let" <| \{} -> Expect.equal 42 letQualified
-                , test "case" <| \{} -> Expect.equal 42 caseQualified
-                ]
+            group "Qualified Patterns"
+                [ pure "let" <| \{} -> Expect.equal 42 letQualified, pure "case" <| \{} -> Expect.equal 42 caseQualified ]
 
-        hex : Test
+        hex : Test {}
         hex =
-            describe "Hex"
-                [ test "0xFFFFFFFF" <|
-                    \{} ->
-                        (0xFFFFFFFF : UInt32)
-                            |> Expect.equal 4294967295
-                , test "0xD066F00D" <|
-                    \{} ->
-                        (0xD066F00D : UInt32)
-                            |> Expect.equal 3496407053
-                , test "0x00" <|
-                    \{} ->
-                        0x00
-                            |> Expect.equal 0
+            group "Hex"
+                [ pure "0xFFFFFFFF" <| \{} ->
+                    (0xFFFFFFFF : UInt32)
+                        |> Expect.equal 4294967295
+                , pure "0xD066F00D" <| \{} ->
+                    (0xD066F00D : UInt32)
+                        |> Expect.equal 3496407053
+                , pure "0x00" <| \{} ->
+                    0x00
+                        |> Expect.equal 0
                 ]
     in
-    describe "CodeGen"
-        [ underscores
-        , qualifiedPatterns
-        , hex
-        ]
+    [ Test.suite
+        { name = "CodeGen"
+        , setUpSuite = Test.noSuiteFixture
+        , tearDownSuite = Test.noTearDown
+        , setUp = Test.noFixture
+        , tearDown = Test.noTearDown
+        , tests =
+            [ underscores
+            , qualifiedPatterns
+            , hex
+            ]
+        }
+    ]

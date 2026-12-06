@@ -1,8 +1,8 @@
 module Main exposing (main)
 
 import Basics exposing (..)
+import Node
 import Task exposing (Task)
-import Test exposing (..)
 import Test.Array as Array
 import Test.ArrayBuilder as ArrayBuilder
 import Test.Basics as Basics
@@ -20,7 +20,7 @@ import Test.Math as Math
 import Test.Maybe as Maybe
 import Test.Random as Random
 import Test.Result as Result
-import Test.Runner.Node exposing (run)
+import Test.Runner.Node
 import Test.Set as Set
 import Test.SizedIntegers as SizedIntegers
 import Test.String as String
@@ -31,29 +31,32 @@ import Test.Time as Time
 
 main : Task Never {}
 main =
-    run <|
-        describe "Gren Core Library Tests"
-            [ Array.tests
-            , ArrayBuilder.tests
-            , Basics.tests
-            , Bitwise.tests
-            , Bytes.tests
-            , BytesOwned.tests
-            , Char.tests
-            , CodeGen.tests
-            , Contracts.tests
-            , Dict.tests
-            , Equality.tests
-            , Grapheme.tests
-            , Json.tests
-            , Result.tests
-            , Set.tests
-            , String.tests
-            , StringParser.tests
-            , ParserCombinators.tests
-            , Random.tests
-            , SizedIntegers.tests
-            , Time.tests
-            , Maybe.tests
-            , Math.tests
-            ]
+    Node.getEnvironment
+        |> Task.andThen
+            (\env ->
+                Test.Runner.Node.run env
+                    (Array.suites
+                        ++ ArrayBuilder.suites
+                        ++ Basics.suites
+                        ++ Bitwise.suites
+                        ++ Bytes.suites
+                        ++ BytesOwned.suites
+                        ++ Char.suites
+                        ++ CodeGen.suites
+                        ++ Contracts.suites
+                        ++ Dict.suites
+                        ++ Equality.suites
+                        ++ Grapheme.suites
+                        ++ Json.suites
+                        ++ Result.suites
+                        ++ Set.suites
+                        ++ String.suites
+                        ++ StringParser.suites
+                        ++ ParserCombinators.suites
+                        ++ Random.suites
+                        ++ SizedIntegers.suites
+                        ++ Time.suites
+                        ++ Maybe.suites
+                        ++ Math.suites
+                    )
+            )

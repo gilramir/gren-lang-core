@@ -30,8 +30,8 @@ import Differential exposing (differentialSuite)
 import Node
 import Strings exposing (stringsSuite)
 import Task exposing (Task)
-import Test.Runner.UnitNode as U
-import Test.Runner.UnitNode.Program as Program
+import Test
+import Test.Runner.Node
 
 
 main : Task Never {}
@@ -39,16 +39,12 @@ main =
     Node.getEnvironment
         |> Task.andThen
             (\env ->
-                Program.run env
-                    { name = "gren-bignum"
-                    , version = "1.0.0"
-                    , suites =
-                        [ differentialSuite
+                Test.Runner.Node.run env
+                    [ differentialSuite
                         , bigNumbersSuite
                         , bitsSuite
                         , stringsSuite
                         , decimalsSuite
                         , cartSuite
                         ]
-                    }
             )

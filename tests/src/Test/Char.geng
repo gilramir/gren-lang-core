@@ -1,9 +1,9 @@
-module Test.Char exposing (tests)
+module Test.Char exposing (suites)
 
+import Array
 import Basics exposing (..)
 import Char exposing (..)
 import Expect
-import Array
 import Test exposing (..)
 
 
@@ -52,46 +52,29 @@ oneOf array e =
     Array.member e array
 
 
-tests : Test
-tests =
-    describe "Char"
-        [ describe "toCode"
-            [ test "a-z" <| \{} -> Expect.equal lowerCodes (Array.map toCode lower)
-            , test "A-Z" <| \{} -> Expect.equal upperCodes (Array.map toCode upper)
-            , test "0-9" <| \{} -> Expect.equal decCodes (Array.map toCode dec)
-            , test "UTF-16" <| \{} -> Expect.equal 0x0001D306 (Char.toCode '𝌆')
+suites : Array Test.Suite
+suites =
+    [ Test.suite
+        { name = "Char"
+        , setUpSuite = Test.noSuiteFixture
+        , tearDownSuite = Test.noTearDown
+        , setUp = Test.noFixture
+        , tearDown = Test.noTearDown
+        , tests =
+            [ group "toCode"
+                [ pure "a-z" <| \{} -> Expect.equal lowerCodes (Array.map toCode lower), pure "A-Z" <| \{} -> Expect.equal upperCodes (Array.map toCode upper), pure "0-9" <| \{} -> Expect.equal decCodes (Array.map toCode dec), pure "UTF-16" <| \{} -> Expect.equal 0x0001D306 (Char.toCode '𝌆') ]
+            , group "fromCode"
+                [ pure "a-z" <| \{} -> Expect.equal (Array.map Just lower) (Array.map fromCode lowerCodes), pure "A-Z" <| \{} -> Expect.equal (Array.map Just upper) (Array.map fromCode upperCodes), pure "0-9" <| \{} -> Expect.equal (Array.map Just dec) (Array.map fromCode decCodes), pure "UTF-16" <| \{} -> Expect.equal (Just '𝌆') (Char.fromCode 0x0001D306), pure "Invalid" <| \{} -> Expect.equal Nothing (Char.fromCode -1), pure "replacementChar" <| \{} -> Expect.equal 0xFFFD (Char.toCode Char.replacementChar) ]
+            , group "isLower"
+                [ pure "a-z" <| \{} -> Expect.equal True (Array.all isLower lower), pure "A-Z" <| \{} -> Expect.equal False (Array.any isLower upper), pure "0-9" <| \{} -> Expect.equal False (Array.any isLower dec) ]
+            , group "isUpper"
+                [ pure "a-z" <| \{} -> Expect.equal False (Array.any isUpper lower), pure "A-Z" <| \{} -> Expect.equal True (Array.all isUpper upper), pure "0-9" <| \{} -> Expect.equal False (Array.any isUpper dec) ]
+            , group "isDigit"
+                [ pure "a-z" <| \{} -> Expect.equal False (Array.any isDigit lower), pure "A-Z" <| \{} -> Expect.equal False (Array.any isDigit upper), pure "0-9" <| \{} -> Expect.equal True (Array.all isDigit dec) ]
+            , group "isHexDigit"
+                [ pure "a-z" <| \{} -> Expect.equal (Array.map (oneOf hex) lower) (Array.map isHexDigit lower), pure "A-Z" <| \{} -> Expect.equal (Array.map (oneOf hex) upper) (Array.map isHexDigit upper), pure "0-9" <| \{} -> Expect.equal True (Array.all isHexDigit dec) ]
+            , group "isOctDigit"
+                [ pure "a-z" <| \{} -> Expect.equal False (Array.any isOctDigit lower), pure "A-Z" <| \{} -> Expect.equal False (Array.any isOctDigit upper), pure "0-9" <| \{} -> Expect.equal (Array.map (oneOf oct) dec) (Array.map isOctDigit dec) ]
             ]
-        , describe "fromCode"
-            [ test "a-z" <| \{} -> Expect.equal (Array.map Just lower) (Array.map fromCode lowerCodes)
-            , test "A-Z" <| \{} -> Expect.equal (Array.map Just upper) (Array.map fromCode upperCodes)
-            , test "0-9" <| \{} -> Expect.equal (Array.map Just dec) (Array.map fromCode decCodes)
-            , test "UTF-16" <| \{} -> Expect.equal (Just '𝌆') (Char.fromCode 0x0001D306)
-            , test "Invalid" <| \{} -> Expect.equal Nothing (Char.fromCode -1)
-            , test "replacementChar" <| \{} -> Expect.equal 0xFFFD (Char.toCode Char.replacementChar)
-            ]
-        , describe "isLower"
-            [ test "a-z" <| \{} -> Expect.equal True (Array.all isLower lower)
-            , test "A-Z" <| \{} -> Expect.equal False (Array.any isLower upper)
-            , test "0-9" <| \{} -> Expect.equal False (Array.any isLower dec)
-            ]
-        , describe "isUpper"
-            [ test "a-z" <| \{} -> Expect.equal False (Array.any isUpper lower)
-            , test "A-Z" <| \{} -> Expect.equal True (Array.all isUpper upper)
-            , test "0-9" <| \{} -> Expect.equal False (Array.any isUpper dec)
-            ]
-        , describe "isDigit"
-            [ test "a-z" <| \{} -> Expect.equal False (Array.any isDigit lower)
-            , test "A-Z" <| \{} -> Expect.equal False (Array.any isDigit upper)
-            , test "0-9" <| \{} -> Expect.equal True (Array.all isDigit dec)
-            ]
-        , describe "isHexDigit"
-            [ test "a-z" <| \{} -> Expect.equal (Array.map (oneOf hex) lower) (Array.map isHexDigit lower)
-            , test "A-Z" <| \{} -> Expect.equal (Array.map (oneOf hex) upper) (Array.map isHexDigit upper)
-            , test "0-9" <| \{} -> Expect.equal True (Array.all isHexDigit dec)
-            ]
-        , describe "isOctDigit"
-            [ test "a-z" <| \{} -> Expect.equal False (Array.any isOctDigit lower)
-            , test "A-Z" <| \{} -> Expect.equal False (Array.any isOctDigit upper)
-            , test "0-9" <| \{} -> Expect.equal (Array.map (oneOf oct) dec) (Array.map isOctDigit dec)
-            ]
-        ]
+        }
+    ]

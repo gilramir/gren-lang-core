@@ -32,29 +32,29 @@ import Int64
 import Math
 import String
 import Task
-import Test.Runner.UnitNode as U
+import Test
 
 
 {-| -}
-differentialSuite : U.Suite
+differentialSuite : Test.Suite
 differentialSuite =
-    U.suite
+    Test.suite
         { name = "Differential"
-        , setUpSuite = U.noSuiteFixture
-        , tearDownSuite = U.noTearDown
+        , setUpSuite = Test.noSuiteFixture
+        , tearDownSuite = Test.noTearDown
         , setUp = \_ -> Task.succeed {}
-        , tearDown = U.noTearDown
+        , tearDown = Test.noTearDown
         , tests =
-            [ U.test "add matches Int, for every small pair" <| \_ ->
+            [ Test.test "add matches Int, for every small pair" <| \_ ->
                 Task.succeed (expectNoMismatch (binary small "+" (\a b -> Just (a + b)) (\a b -> Just (BigInt.add a b))))
-            , U.test "subBy matches Int" <| \_ ->
+            , Test.test "subBy matches Int" <| \_ ->
                 Task.succeed (expectNoMismatch (binary small "-" (\a b -> Just (a - b)) (\a b -> Just (a |> BigInt.subBy b))))
-            , U.test "mul matches Int" <| \_ ->
+            , Test.test "mul matches Int" <| \_ ->
                 Task.succeed (expectNoMismatch (binary small "*" (\a b -> Just (a * b)) (\a b -> Just (BigInt.mul a b))))
             -- Gren's `//` truncates toward zero and `modBy` floors, which
             -- is exactly the split between the two division functions. If
             -- either is wired to the wrong one, half of these pairs say so.
-            , U.test "quotRemBy quotient matches Int's //" <| \_ ->
+            , Test.test "quotRemBy quotient matches Int's //" <| \_ ->
                 Task.succeed
                     (expectNoMismatch
                         (binary nonZero
@@ -63,7 +63,7 @@ differentialSuite =
                             (\a b -> a |> BigInt.quotRemBy b |> Maybe.map .quotient)
                         )
                     )
-            , U.test "quotRemBy remainder matches Basics.remainderBy" <| \_ ->
+            , Test.test "quotRemBy remainder matches Basics.remainderBy" <| \_ ->
                 Task.succeed
                     (expectNoMismatch
                         (binary nonZero
@@ -72,7 +72,7 @@ differentialSuite =
                             (\a b -> a |> BigInt.quotRemBy b |> Maybe.map .remainder)
                         )
                     )
-            , U.test "divModBy quotient floors" <| \_ ->
+            , Test.test "divModBy quotient floors" <| \_ ->
                 Task.succeed
                     (expectNoMismatch
                         (binary nonZero
@@ -81,7 +81,7 @@ differentialSuite =
                             (\a b -> a |> BigInt.divModBy b |> Maybe.map .quotient)
                         )
                     )
-            , U.test "divModBy modulus matches Basics.modBy" <| \_ ->
+            , Test.test "divModBy modulus matches Basics.modBy" <| \_ ->
                 Task.succeed
                     (expectNoMismatch
                         (binary nonZero
@@ -97,22 +97,22 @@ differentialSuite =
             -- against the pair they came from is what catches `divBy` reading
             -- the truncating quotient, which agrees with the flooring one on
             -- three fifths of these pairs and so survives any smaller test.
-            , U.test "quotBy is the truncating quotient" <| \_ ->
+            , Test.test "quotBy is the truncating quotient" <| \_ ->
                 Task.succeed
                     (expectNoMismatch
                         (binary nonZero "//" (\a b -> Just (a // b)) (\a b -> a |> BigInt.quotBy b))
                     )
-            , U.test "remainderBy matches Basics.remainderBy" <| \_ ->
+            , Test.test "remainderBy matches Basics.remainderBy" <| \_ ->
                 Task.succeed
                     (expectNoMismatch
                         (binary nonZero "rem" (\a b -> Just (remainderBy b a)) (\a b -> a |> BigInt.remainderBy b))
                     )
-            , U.test "divBy is the flooring quotient" <| \_ ->
+            , Test.test "divBy is the flooring quotient" <| \_ ->
                 Task.succeed
                     (expectNoMismatch
                         (binary nonZero "div" (\a b -> Just ((a - modBy b a) // b)) (\a b -> a |> BigInt.divBy b))
                     )
-            , U.test "modBy matches Basics.modBy" <| \_ ->
+            , Test.test "modBy matches Basics.modBy" <| \_ ->
                 Task.succeed
                     (expectNoMismatch
                         (binary nonZero "mod" (\a b -> Just (modBy b a)) (\a b -> a |> BigInt.modBy b))
@@ -123,26 +123,26 @@ differentialSuite =
             -- the boundary for that reason: 2^24 is even and 2^24 + 1 is odd,
             -- and a version that looked at the *top* limb would say the
             -- opposite of both.
-            , U.test "isEven matches Int, across the limb boundary" <| \_ ->
+            , Test.test "isEven matches Int, across the limb boundary" <| \_ ->
                 Task.succeed
                     (expectNoMismatch
                         (predicate "isEven" (\n -> modBy 2 n == 0) BigInt.isEven)
                     )
-            , U.test "isOdd is its negation everywhere" <| \_ ->
+            , Test.test "isOdd is its negation everywhere" <| \_ ->
                 Task.succeed
                     (expectNoMismatch
                         (predicate "isOdd" (\n -> modBy 2 n /= 0) BigInt.isOdd)
                     )
-            , U.test "compare matches Int's" <| \_ ->
+            , Test.test "compare matches Int's" <| \_ ->
                 Task.succeed (expectNoMismatch (ordering small))
             -- Everything above stays well inside one limb. These do not.
-            , U.test "add carries across the limb boundary" <| \_ ->
+            , Test.test "add carries across the limb boundary" <| \_ ->
                 Task.succeed (expectNoMismatch (binary boundary "+" (\a b -> Just (a + b)) (\a b -> Just (BigInt.add a b))))
-            , U.test "subBy borrows across the limb boundary" <| \_ ->
+            , Test.test "subBy borrows across the limb boundary" <| \_ ->
                 Task.succeed (expectNoMismatch (binary boundary "-" (\a b -> Just (a - b)) (\a b -> Just (a |> BigInt.subBy b))))
-            , U.test "mul crosses the limb boundary" <| \_ ->
+            , Test.test "mul crosses the limb boundary" <| \_ ->
                 Task.succeed (expectNoMismatch (binary modest "*" (\a b -> Just (a * b)) (\a b -> Just (BigInt.mul a b))))
-            , U.test "division crosses the limb boundary" <| \_ ->
+            , Test.test "division crosses the limb boundary" <| \_ ->
                 Task.succeed
                     (expectNoMismatch
                         (binary (Array.keepIf (\pair -> pair.b /= 0) modest)
@@ -151,17 +151,17 @@ differentialSuite =
                             (\a b -> a |> BigInt.quotRemBy b |> Maybe.map .quotient)
                         )
                     )
-            , U.test "dividing by zero is Nothing rather than a wrong answer" <| \_ ->
+            , Test.test "dividing by zero is Nothing rather than a wrong answer" <| \_ ->
                 Task.succeed
                     (Expect.equal Nothing
                         (BigInt.fromInt 7 |> BigInt.quotRemBy BigInt.zero |> Maybe.map .quotient)
                     )
-            , U.test "and so is flooring by zero" <| \_ ->
+            , Test.test "and so is flooring by zero" <| \_ ->
                 Task.succeed
                     (Expect.equal Nothing
                         (BigInt.fromInt 7 |> BigInt.divModBy BigInt.zero |> Maybe.map .quotient)
                     )
-            , U.test "every single-answer division refuses zero too" <| \_ ->
+            , Test.test "every single-answer division refuses zero too" <| \_ ->
                 let
                     seven =
                         BigInt.fromInt 7
@@ -174,7 +174,7 @@ differentialSuite =
                         , seven |> BigInt.modBy BigInt.zero
                         ]
                     )
-            , U.test "isZero and isNegative match Int" <| \_ ->
+            , Test.test "isZero and isNegative match Int" <| \_ ->
                 Task.succeed
                     (expectNoMismatch
                         (Array.flatten
@@ -183,9 +183,9 @@ differentialSuite =
                             ]
                         )
                     )
-            , U.test "abs matches Int" <| \_ ->
+            , Test.test "abs matches Int" <| \_ ->
                 Task.succeed (expectNoMismatch (unary "abs" Math.abs BigInt.abs))
-            , U.test "max and min match Basics" <| \_ ->
+            , Test.test "max and min match Basics" <| \_ ->
                 Task.succeed
                     (expectNoMismatch
                         (Array.flatten
@@ -197,9 +197,9 @@ differentialSuite =
             -- Comparing two values of different limb counts is a length
             -- check before it is anything else, and the sign flips which
             -- way that check goes.
-            , U.test "compare matches Int across the limb boundary" <| \_ ->
+            , Test.test "compare matches Int across the limb boundary" <| \_ ->
                 Task.succeed (expectNoMismatch (ordering boundary))
-            , U.test "flooring division crosses the limb boundary" <| \_ ->
+            , Test.test "flooring division crosses the limb boundary" <| \_ ->
                 Task.succeed
                     (expectNoMismatch
                         (binary (Array.keepIf (\pair -> pair.b /= 0) modest)
