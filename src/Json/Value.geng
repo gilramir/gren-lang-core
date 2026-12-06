@@ -69,6 +69,25 @@ instance Eq Value where
         equal (Compare { left = a, right = b, rest = Equal })
 
 
+-- `releasing.md` Dnene115. The order is the one a derived instance answered
+-- (D293), which `accept/json-instances` recorded before this was written: the
+-- constructors in their order, a number by `Float`'s `compare`, a string by
+-- code points, an array lexicographically, and an object's members in order,
+-- each by its key and then its value, as a derived record's alphabetical fields
+-- are. It is written for `==`'s reason, D216: the derived one recursed on the
+-- host's stack, and walks `Pending` instead.
+
+
+{-| The order a derived instance would answer: `null`, then booleans, numbers,
+strings, arrays and objects. Numbers are ordered as `Float`s are, so a NaN is
+after every other number; strings by code points; arrays lexicographically; and
+objects by their members in order, each by its key and then its value.
+-}
+instance Ord Value where
+    compare a b =
+        order (Compare { left = a, right = b, rest = Equal })
+
+
 -- R5 pins `inspect` and says nothing of a type it has no row for. A JSON value's
 -- readable form is its compact text, which is one line, round-trips through
 -- `Json.Decode`, and has no space outside a string, so `Inspect.arg` never
@@ -1605,3 +1624,143 @@ equal pending =
 
                 Nothing ->
                     equal rest
+
+
+-- ORDER
+
+
+rank : Value -> Int
+rank value =
+    when value is
+        Null ->
+            0
+
+        Bool _ ->
+            1
+
+        Number _ ->
+            2
+
+        Str _ ->
+            3
+
+        Arr _ ->
+            4
+
+        Obj _ ->
+            5
+
+
+{-| `compare` over the same stack as `equal`: `Equal` is nothing left to compare.
+-}
+order : Pending -> Order
+order pending =
+    when pending is
+        Equal ->
+            EQ
+
+        Compare { left, right, rest } ->
+            when left is
+                Bool a ->
+                    when right is
+                        Bool b ->
+                            when compare a b is
+                                EQ ->
+                                    order rest
+
+                                o ->
+                                    o
+
+                        _ ->
+                            compare (rank left) (rank right)
+
+                Number a ->
+                    when right is
+                        Number b ->
+                            when compare a b is
+                                EQ ->
+                                    order rest
+
+                                o ->
+                                    o
+
+                        _ ->
+                            compare (rank left) (rank right)
+
+                Str a ->
+                    when right is
+                        Str b ->
+                            when compare a b is
+                                EQ ->
+                                    order rest
+
+                                o ->
+                                    o
+
+                        _ ->
+                            compare (rank left) (rank right)
+
+                Arr a ->
+                    when right is
+                        Arr b ->
+                            order (Elements { lefts = a, rights = b, at = 0, rest = rest })
+
+                        _ ->
+                            compare (rank left) (rank right)
+
+                Obj a ->
+                    when right is
+                        Obj b ->
+                            order (Members { lefts = a, rights = b, at = 0, rest = rest })
+
+                        _ ->
+                            compare (rank left) (rank right)
+
+                Null ->
+                    when right is
+                        Null ->
+                            order rest
+
+                        _ ->
+                            LT
+
+        Elements { lefts, rights, at, rest } ->
+            when Array.get at lefts is
+                Just l ->
+                    when Array.get at rights is
+                        Just r ->
+                            order (Compare { left = l, right = r, rest = Elements { lefts = lefts, rights = rights, at = at + 1, rest = rest } })
+
+                        Nothing ->
+                            GT
+
+                Nothing ->
+                    when Array.get at rights is
+                        Just _ ->
+                            LT
+
+                        Nothing ->
+                            order rest
+
+        Members { lefts, rights, at, rest } ->
+            when Array.get at lefts is
+                Just l ->
+                    when Array.get at rights is
+                        Just r ->
+                            when compare l.key r.key is
+                                EQ ->
+                                    order (Compare { left = l.value, right = r.value, rest = Members { lefts = lefts, rights = rights, at = at + 1, rest = rest } })
+
+                                o ->
+                                    o
+
+                        Nothing ->
+                            GT
+
+                Nothing ->
+                    when Array.get at rights is
+                        Just _ ->
+                            LT
+
+                        Nothing ->
+                            order rest
