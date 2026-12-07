@@ -48,7 +48,7 @@ nothing and the collector frees it, as it frees `Bytes`.
 
 import Array.Builder exposing (Builder)
 import Array.Transient as T
-import Basics exposing (..)
+import Basics exposing ((&&), (+), (<), (<=), (==), (>=), Int, Nat, UInt8, max)
 import Bytes exposing (Bytes)
 import Inspect exposing (Inspect)
 import Maybe exposing (Maybe(..))

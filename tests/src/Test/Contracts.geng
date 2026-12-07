@@ -14,7 +14,6 @@ A primitive copied into several modules (`primNewOrCrash`, `primSetBytes`,
 
 import Array
 import Array.Builder as Builder exposing (Builder)
-import Basics exposing (..)
 import Bytes exposing (Bytes)
 import Bytes.Builder as BytesBuilder
 import Bytes.Decode as Decode
@@ -25,7 +24,7 @@ import Int64
 import Maybe exposing (Maybe(..))
 import Result exposing (Result(..))
 import String
-import Test exposing (..)
+import Test exposing (Test, group, pure)
 import UInt8
 
 

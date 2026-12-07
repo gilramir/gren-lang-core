@@ -1,12 +1,11 @@
 module Test.Array exposing (suites)
 
-import Array exposing (..)
-import Basics exposing (..)
+import Array exposing (all, any, append, dropFirst, first, flatten, foldl, foldr, indexedFoldr, indexedMap, initialize, insert, insertMany, intersperse, isEmpty, last, length, map, map2, mapAndFlatten, mapAndKeepJust, maximum, member, minimum, partition, prepend, pushFirst, pushLast, range, remove, removeMany, repeat, reverse, set, setMany, sort, sortBy, sortWith, splice, takeFirst, update)
 import Expect
 import Fuzz
 import Math
 import Maybe exposing (Maybe(..))
-import Test exposing (..)
+import Test exposing (Test, fuzz, fuzz2, group, pure)
 
 
 suites : Array Test.Suite

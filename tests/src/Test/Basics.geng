@@ -1,14 +1,12 @@
 module Test.Basics exposing (suites)
 
 import Array
-import Array
-import Basics exposing (..)
 import Dict
 import Expect exposing (FloatingPointTolerance(..))
 import Math
 import Set
 import String
-import Test exposing (..)
+import Test exposing (group, pure)
 
 
 suites : Array Test.Suite

@@ -31,7 +31,7 @@ you with optional arguments, error handling, and records with optional fields.
 
 -}
 
-import Basics exposing (..)
+import Basics exposing ((==), (|>), Bool(..), Eq)
 
 
 {-| Represent values that may or may not exist. It can be useful if you have a

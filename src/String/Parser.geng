@@ -52,7 +52,7 @@ builds, not counting the parsers and functions it is given.
 -}
 
 
-import Basics exposing (..)
+import Basics exposing ((++), (<|), Bool, Int, identity)
 import Char exposing (Char)
 import Inspect
 import String exposing (String)

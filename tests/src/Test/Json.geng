@@ -1,11 +1,10 @@
 module Test.Json exposing (suites)
 
-import Basics exposing (..)
 import Expect
 import Json.Decode as Json
-import Result exposing (..)
+import Result
 import String
-import Test exposing (..)
+import Test exposing (Test, group, pure)
 
 
 suites : Array Test.Suite

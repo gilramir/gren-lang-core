@@ -7,7 +7,7 @@ import Bytes.Encode
 import Expect
 import Fuzz
 import Int8
-import Test exposing (..)
+import Test exposing (fuzz, fuzz2, group, pure)
 import UInt8
 
 

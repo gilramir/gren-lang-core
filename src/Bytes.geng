@@ -57,7 +57,7 @@ byte. Each cost is per call, n being the length in bytes.
 
 import Array exposing (Array)
 import Array.Builder
-import Basics exposing (..)
+import Basics exposing ((&&), (*), (+), (-), (<), (<=), (==), (>), (>=), (|>), (||), Bool(..), Eq, Int, Nat, UInt8, max, min)
 import Bitwise
 import Inspect exposing (Inspect)
 import Maybe exposing (Maybe(..))

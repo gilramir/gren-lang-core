@@ -5,7 +5,6 @@ module Test.Time exposing (suites)
 -}
 
 import Array exposing (Array)
-import Basics exposing (..)
 import Expect
 import Test exposing (Test, group, pure)
 import Time exposing (Month(..))

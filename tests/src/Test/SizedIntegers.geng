@@ -5,7 +5,6 @@ module Test.SizedIntegers exposing (suites)
 conversions to and from `Int`, at their ends.
 -}
 
-import Basics exposing (..)
 import Expect
 import Int16
 import Maybe exposing (Maybe(..))

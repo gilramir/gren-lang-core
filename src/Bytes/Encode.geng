@@ -38,7 +38,7 @@ accumulator copies the whole accumulator each time. Each cost is per call.
 
 
 import Array exposing (Array)
-import Basics exposing (..)
+import Basics exposing ((&&), (+), (-), (<), (<=), (==), (|>), (||), Bool(..), Float, Float32, Int, Int16, Int8, Nat, UInt16, UInt32, UInt64, UInt8)
 import Bytes.Transient exposing (Transient)
 import Bytes exposing (Bytes, Endianness(..))
 import Maybe exposing (Maybe(..))

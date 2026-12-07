@@ -34,7 +34,7 @@ of it is room never written. The same on every target, each cost per call.
 
 -}
 
-import Basics exposing (..)
+import Basics exposing ((&&), (*), (+), (-), (<), (<=), (==), (>), (>=), (||), Int, Nat, max)
 import Bitwise
 import Bytes exposing (Bytes)
 import Bytes.Transient exposing (Transient)

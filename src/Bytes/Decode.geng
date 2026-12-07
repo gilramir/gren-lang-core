@@ -49,7 +49,7 @@ BEAM. Each cost is per call, n being the number of bytes read.
 -}
 
 
-import Basics exposing (..)
+import Basics exposing ((&&), (+), (-), (<), (<=), (<|), (==), (||), Bool, Float, Float32, Int, Int16, Int8, Nat, UInt16, UInt32, UInt64, UInt8)
 import Bytes exposing (Bytes, Endianness(..))
 import Inspect
 import Maybe exposing (Maybe(..))

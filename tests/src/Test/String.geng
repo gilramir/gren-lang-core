@@ -1,12 +1,11 @@
 module Test.String exposing (suites)
 
 import Array
-import Basics exposing (..)
 import Expect
-import Maybe exposing (..)
+import Maybe
 import Result exposing (Result(..))
 import String
-import Test exposing (..)
+import Test exposing (Test, group, pure)
 
 
 suites : Array Test.Suite

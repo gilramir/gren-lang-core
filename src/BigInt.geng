@@ -112,7 +112,7 @@ text you did not write.
 -}
 
 import Array exposing (Array)
-import Basics exposing (..)
+import Basics exposing ((&&), (*), (+), (++), (-), (//), (/=), (<), (<=), (==), (>), (>=), (|>), (||), BigInt, Bool(..), Float, Int, Int64, Order, UInt64, not)
 import Bitwise
 import Char exposing (Char)
 import Int64

@@ -47,7 +47,7 @@ nothing is allocated. Costs are per call.
 
 -}
 
-import Basics exposing (..)
+import Basics exposing ((&&), (<), (==), (>=), (|>), (||), Bool(..), Int)
 import Bitwise
 import Char exposing (Char)
 import Unicode.Lookup

@@ -2,10 +2,9 @@ module Test.Crypto exposing (suites)
 
 {-|-}
 
-import Basics exposing (..)
 import Math
 import Expect
-import Array exposing (..)
+import Array
 import Maybe exposing (Maybe(..))
 import Effectful exposing (concat, describe, test, within)
 import Test as Suites exposing (Suite)

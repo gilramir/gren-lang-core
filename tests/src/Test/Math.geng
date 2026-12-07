@@ -1,9 +1,8 @@
 module Test.Math exposing (suites)
 
-import Basics exposing (..)
 import Expect exposing (FloatingPointTolerance(..))
-import Math exposing (..)
-import Test exposing (..)
+import Math exposing (abs, acos, asin, atan, atan2, ceiling, cos, degrees, e, floor, logBase, pi, radians, round, sin, sqrt, tan, truncate, turns)
+import Test exposing (group, pure)
 
 
 suites : Array Test.Suite

@@ -1,10 +1,9 @@
 module Test.Equality exposing (suites)
 
-import Basics exposing (..)
 import Expect
 import Fuzz
-import Maybe exposing (..)
-import Test exposing (..)
+import Maybe
+import Test exposing (fuzz2, group, pure)
 
 
 type Different

@@ -1,10 +1,9 @@
 module Test.Set exposing (suites)
 
 import Array
-import Basics exposing (..)
 import Expect
 import Set exposing (Set)
-import Test exposing (..)
+import Test exposing (Test, group, pure)
 
 
 suites : Array Test.Suite

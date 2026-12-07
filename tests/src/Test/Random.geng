@@ -7,7 +7,6 @@ and never a recorded number.
 -}
 
 import Array exposing (Array)
-import Basics exposing (..)
 import Expect
 import Maybe exposing (Maybe(..))
 import Random exposing (Generator)

@@ -66,7 +66,7 @@ you need to provide a `Problem` for certain scenarios.**
 -}
 
 
-import Basics exposing (..)
+import Basics exposing ((&&), (+), (++), (-), (/=), (<), (<=), (<|), (==), (|>), (||), Bool(..), Eq, Int, max, not)
 import String exposing (String)
 import Array exposing (Array)
 import Array.Builder as Builder exposing (Builder)

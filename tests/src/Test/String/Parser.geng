@@ -1,13 +1,12 @@
 module Test.String.Parser exposing (suites)
 
 import Array exposing (Array)
-import Basics exposing (..)
 import Char exposing (Char)
 import Expect
 import Maybe exposing (Maybe(..))
 import Result exposing (Result(..))
 import String exposing (String)
-import String.Parser exposing (..)
+import String.Parser exposing (Nestable(..), Parser, Problem(..), Step(..), andThen, chompChar, chompIf, chompUntil, chompUntilEndOr, chompWhile, deadEndsToString, end, getChompedString, getCol, getOffset, getPosition, getRow, int, keep, keyword, lineComment, loop, map, multiComment, oneOf, problem, run, skip, spaces, succeed, token, variable)
 import Test exposing (Test, group, pure)
 
 

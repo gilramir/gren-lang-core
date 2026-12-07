@@ -1,11 +1,10 @@
 module Test.Dict exposing (suites)
 
 import Array
-import Basics exposing (..)
 import Dict
 import Expect
-import Maybe exposing (..)
-import Test exposing (..)
+import Maybe
+import Test exposing (group, pure)
 
 
 animals : Dict.Dict String String

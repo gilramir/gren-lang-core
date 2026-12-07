@@ -37,7 +37,7 @@ functions given.
 
 -}
 
-import Basics exposing (..)
+import Basics exposing ((|>), Bool, Float, Int, toFloat)
 import Array exposing (Array)
 import Dict exposing (Dict)
 import Set exposing (Set)

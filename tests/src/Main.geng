@@ -1,6 +1,5 @@
 module Main exposing (main)
 
-import Basics exposing (..)
 import Node
 import Task exposing (Task)
 import Test.Array as Array

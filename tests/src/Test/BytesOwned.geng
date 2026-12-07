@@ -6,13 +6,12 @@ module Test.BytesOwned exposing (suites)
 
 import Array
 import Array.Builder as Builder exposing (Builder)
-import Basics exposing (..)
 import Bytes exposing (Bytes)
 import Bytes.Owned as Owned exposing (Owned)
 import Expect
 import Fuzz
 import Maybe exposing (Maybe(..))
-import Test exposing (..)
+import Test exposing (fuzz, fuzz2, fuzz3, pure)
 import UInt8
 
 

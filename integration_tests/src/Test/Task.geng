@@ -1,7 +1,6 @@
 module Test.Task exposing (tests)
 
-import Array exposing (..)
-import Basics exposing (..)
+import Array
 import Bytes exposing (Bytes)
 import Bytes.Decode
 import Crypto

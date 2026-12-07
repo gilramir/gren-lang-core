@@ -1,9 +1,8 @@
 module Test.CodeGen exposing (suites)
 
-import Basics exposing (..)
 import Expect
-import Maybe exposing (..)
-import Test exposing (..)
+import Maybe
+import Test exposing (Test, group, pure)
 
 
 type Wrapper a

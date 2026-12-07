@@ -71,7 +71,7 @@ where a loop was a call a byte or a word.
 
 import Array exposing (Array)
 import Array.Transient as T
-import Basics exposing (..)
+import Basics exposing ((&&), (+), (-), (<), (<=), (==), (>), (>=), (||), Int, Int64, Integral, Nat, UInt8, clamp, max, min)
 import Maybe exposing (Maybe(..))
 
 

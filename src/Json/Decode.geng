@@ -58,7 +58,7 @@ of the decoder, not counting the decoders and functions it is given.
 
 -}
 
-import Basics exposing (..)
+import Basics exposing ((&&), (+), (++), (/=), (<), (==), (>), (>=), (|>), (||), Bool(..), Float, Fractional, Int, toFloat)
 import Array exposing (Array)
 import Array.Builder as Builder exposing (Builder)
 import Array.Transient

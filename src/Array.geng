@@ -66,7 +66,7 @@ call, n being the array's length.
 
 -}
 
-import Basics exposing (..)
+import Basics exposing ((&&), (+), (-), (<), (<<), (<=), (<|), (==), (>), (||), Appendable, Bool(..), Eq, Int, Nat, Ord, Order(..), clamp, identity, min, not)
 import Maybe exposing (Maybe(..))
 import Array.Transient as T exposing (Transient)
 

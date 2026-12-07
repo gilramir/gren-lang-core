@@ -8,11 +8,10 @@ character, which `step` answers without a table.
 -}
 
 import Array
-import Basics exposing (..)
 import Expect
 import Fuzz
 import String
-import Test exposing (..)
+import Test exposing (fuzz2, group, pure)
 import Unicode.Grapheme as Grapheme
 
 

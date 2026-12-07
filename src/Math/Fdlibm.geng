@@ -18,7 +18,7 @@ call is `Math.logBase` and its neighbours.
 -}
 
 import Array exposing (Array)
-import Basics exposing (..)
+import Basics exposing ((&&), (*), (+), (-), (/), (//), (/=), (<), (<=), (==), (>), (>=), (|>), (||), Float, Int, Num, max, min, toFloat)
 import Bitwise
 import Maybe exposing (Maybe(..))
 

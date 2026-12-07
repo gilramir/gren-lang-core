@@ -1,10 +1,9 @@
 module Test.Maybe exposing (suites)
 
-import Basics exposing (..)
 import Expect
 import Math
-import Maybe exposing (..)
-import Test exposing (..)
+import Maybe
+import Test exposing (group, pure)
 
 
 isOdd : Int -> Bool

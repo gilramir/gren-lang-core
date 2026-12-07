@@ -1,11 +1,10 @@
 module Test.Result exposing (suites)
 
-import Basics exposing (..)
 import Expect
 import Math
 import Result exposing (Result(..))
 import String
-import Test exposing (..)
+import Test exposing (group, pure)
 
 
 isEven n =
