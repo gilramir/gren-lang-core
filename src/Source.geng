@@ -104,6 +104,12 @@ This **blocks the process** until an event arrives. It answers `Nothing` when
 the source has been closed and every event already in it has been read, so a
 reader that loops until `Nothing` sees the whole stream and then stops.
 
+In a [`Task.race`](Task#race), a read that loses leaves its event in the
+source, and a task that has read an event has won the race: the others are
+cancelled then, and the race waits for it. A race inside a race keeps the event
+too when only pure work followed the read, so a task that reads should act on
+the event once the race has answered.
+
 It costs amortized O(1) natively, a read of a ring buffer, and on the BEAM, a
 message to the source's process and back, and on JavaScript an `Array.prototype.shift` of the
 queue, which V8 makes O(1) for a short queue and may make O(the queue's length)

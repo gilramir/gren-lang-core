@@ -341,6 +341,46 @@ Which task wins when two of them finish at the same moment is **not
 specified**, and a program may not depend on it. Nor is the order the tasks
 run in, as with [`concurrent`](#concurrent).
 
+**A task that takes an item from a reader has won.** A reader is a task whose
+answer takes something that is then no longer there for anyone else:
+[`Source.next`](Source#next), and natively `Os.File.read`, `Os.Net.read` and
+`Os.Net.accept`.
+Once a task has stepped a reader's answer, the others are cancelled then and
+there, and the race finishes when that task does, whatever it does next. So a
+race loses nothing its tasks took: a task cancelled before it took its item
+leaves it where it was, and none is cancelled after.
+
+That is a deadline on the *wait* for an item, not on what follows it:
+
+    Task.race
+        (Source.next requests |> Task.andThen handle)
+        [ Process.sleep 5000 |> Task.andThen (\_ -> Task.fail Timeout) ]
+
+times out if no request comes within five seconds, but once one has come, it
+waits for `handle`. To give `handle` a deadline too, race it separately, where
+dropping the request is something the program says:
+
+    Task.race (Source.next requests) [ timeout ]
+        |> Task.andThen (\request -> Task.race (handle request) [ timeout ])
+
+A race inside a race keeps what it took as well when only pure work, such as a
+[`map`](#map), followed the read. One whose task acts on the item first, with
+an emit or a write, loses the item if the outer race cancels it then. So a
+task that reads should do the read and pure work, and act on the item once the
+race has answered.
+
+The inner race's answer does not win the outer race, either: only a reader's
+own answer does. So a task that waits for a signal and then goes on, without
+meaning to win by hearing it, reads the signal in a race of its own:
+
+    Task.race (Source.next stopped) []
+        |> Task.andThen (\_ -> Process.sleep 1000)
+        |> Task.andThen (\_ -> Task.fail GaveUp)
+
+Raced against the work that `stopped` cuts short, this fails a second after the
+signal if the work has not finished by then. Without the inner race, hearing the
+signal would win, and the work would be cancelled at once.
+
 The first task is a separate argument because a race between no tasks has no
 answer to give: there is no result to return and no error to fail with. If you
 are building the tasks rather than writing them out, split the array yourself
