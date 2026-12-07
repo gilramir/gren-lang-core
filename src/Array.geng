@@ -361,7 +361,7 @@ reverse array =
 It costs O(1).
 
 -}
-isEmpty : Array a -> Bool
+isEmpty : (array : Array a) -> (empty : Bool where empty == (Array.length array == 0))
 isEmpty array =
     length array == 0
 

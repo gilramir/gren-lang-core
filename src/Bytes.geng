@@ -273,7 +273,7 @@ empty =
 It costs O(1).
 
 -}
-isEmpty : Bytes -> Bool
+isEmpty : (bytes : Bytes) -> (empty : Bool where empty == (Bytes.length bytes == 0))
 isEmpty bytes =
   length bytes == 0
 
