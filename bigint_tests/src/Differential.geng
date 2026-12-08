@@ -51,6 +51,7 @@ differentialSuite =
                 Task.succeed (expectNoMismatch (binary small "-" (\a b -> Just (a - b)) (\a b -> Just (a |> BigInt.subBy b))))
             , Test.test "mul matches Int" <| \_ ->
                 Task.succeed (expectNoMismatch (binary small "*" (\a b -> Just (a * b)) (\a b -> Just (BigInt.mul a b))))
+
             -- Gren's `//` truncates toward zero and `modBy` floors, which
             -- is exactly the split between the two division functions. If
             -- either is wired to the wrong one, half of these pairs say so.
@@ -90,6 +91,7 @@ differentialSuite =
                             (\a b -> a |> BigInt.divModBy b |> Maybe.map .modulus)
                         )
                     )
+
             -- The four single-answer forms are each one field of one of the
             -- pairs above, so the only thing that can be wrong with them is
             -- the wiring -- and the wiring is wrong invisibly, because all
@@ -117,6 +119,7 @@ differentialSuite =
                     (expectNoMismatch
                         (binary nonZero "mod" (\a b -> Just (modBy b a)) (\a b -> a |> BigInt.modBy b))
                     )
+
             -- Parity reads one bit of one limb rather than dividing, so the
             -- way for it to be wrong is to read the wrong limb -- which every
             -- number below 2^24 agrees with anyway. The singles here run past
@@ -135,6 +138,7 @@ differentialSuite =
                     )
             , Test.test "compare matches Int's" <| \_ ->
                 Task.succeed (expectNoMismatch (ordering small))
+
             -- Everything above stays well inside one limb. These do not.
             , Test.test "add carries across the limb boundary" <| \_ ->
                 Task.succeed (expectNoMismatch (binary boundary "+" (\a b -> Just (a + b)) (\a b -> Just (BigInt.add a b))))
@@ -194,6 +198,7 @@ differentialSuite =
                             ]
                         )
                     )
+
             -- Comparing two values of different limb counts is a length
             -- check before it is anything else, and the sign flips which
             -- way that check goes.

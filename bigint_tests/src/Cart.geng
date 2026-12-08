@@ -178,6 +178,7 @@ cartSuite =
                                 )
                         )
                     )
+
             -- Dividing answers for one payer at a time and cannot see the
             -- other two. Down is a cent short of the total and HalfUp is a
             -- cent over it; neither is a rounding to be fixed by choosing
@@ -219,6 +220,7 @@ cartSuite =
                         , BigDecimal.compare (dec "49.99") (dec "50")
                         ]
                     )
+
             -- The parser will not guess whether a comma is a point. The app
             -- knows the locale and the parser does not, so the stripping
             -- happens here, at the edge, before the number exists.

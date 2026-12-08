@@ -453,6 +453,7 @@ suites =
 
                         Err errs ->
                             Expect.fail <| "Unexpected failure " ++ inspect errs
+
                 -- Upstream's 3fe20b3 (core#175): from an offset past 0, 7.5.0 and
                 -- 7.6.0 stopped as far past the target as that offset.
                 , pure "chompUntil after token" <| \{} ->

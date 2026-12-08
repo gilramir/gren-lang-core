@@ -51,6 +51,7 @@ stringsSuite =
                         , decimalOf "-0xDEADBEEF"
                         ]
                     )
+
             -- A leading plus is a sign, not a digit and not nonsense. It is
             -- what a number arrives written as when something else formatted
             -- it, and every route that reads a sign takes it.
@@ -148,6 +149,7 @@ stringsSuite =
                         , Maybe.map BigInt.toString (BigInt.fromStringWithBase 64 "11")
                         ]
                     )
+
             -- The formatter divides by the largest base^k that fits
             -- in a limb and pads what comes back, so a chunk of zeroes in the
             -- middle of a number is the thing it can get wrong.
@@ -165,6 +167,7 @@ stringsSuite =
                             (BigInt.add (BigInt.fromInt 2 |> BigInt.powBy 100) BigInt.one)
                         )
                     )
+
             -- Bases 2, 4, 8 and 16 skip the division entirely: 24 bits is a
             -- whole number of their digits, so each limb is written out at a
             -- fixed width and the runs are concatenated. What that route can
@@ -198,6 +201,7 @@ stringsSuite =
                         , BigInt.toStringWithBase 4 (twoTo 72 |> BigInt.add BigInt.one)
                         ]
                     )
+
             -- The top limb is the one that is *not* padded, or every number
             -- would come out with leading zeroes. 2^24 is the boundary case:
             -- a top limb of 1 above a limb of nothing.
@@ -226,6 +230,7 @@ stringsSuite =
                         , BigInt.toStringWithBase 2 (big "16045690984503098046")
                         ]
                     )
+
             -- 32 is 2^5 and still divides, because 24 is not a
             -- whole number of five-bit digits. It has to keep agreeing with
             -- the sliced bases about the same numbers.
@@ -267,6 +272,7 @@ stringsSuite =
                         , Maybe.map BigInt.toString (BigInt.fromStringWithBase 36 "Z")
                         ]
                     )
+
             -- The bounded reader. Its job is to say no before doing any
             -- arithmetic, so the million-digit case below is fast, and to
             -- say why.

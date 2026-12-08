@@ -89,6 +89,7 @@ decimalsSuite =
                         , Maybe.map (BigInt.toString << BigDecimal.unscaled) (dec "1.50")
                         ]
                     )
+
             -- ARITHMETIC
             , Test.test "the addition a Float cannot do" <| \_ ->
                 Task.succeed
@@ -143,6 +144,7 @@ decimalsSuite =
                         , Maybe.map (text << BigDecimal.powBy -3) (dec "2")
                         ]
                     )
+
             -- The documented refusal: a negative exponent that does not
             -- terminate is zero, and divByTo is the way to ask for it.
             , Test.test "and a negative exponent that does not terminate is zero" <| \_ ->
@@ -159,6 +161,7 @@ decimalsSuite =
                         , sumOf []
                         ]
                     )
+
             -- DIVIDING EXACTLY
             , Test.test "an exact division comes out" <| \_ ->
                 Task.succeed
@@ -212,6 +215,7 @@ decimalsSuite =
                         , div "5" "12"
                         ]
                     )
+
             -- DIVIDING TO A NUMBER OF PLACES
             , Test.test "a division to places always has an answer" <| \_ ->
                 Task.succeed
@@ -234,6 +238,7 @@ decimalsSuite =
                         , divTo 10 HalfEven "1" "4"
                         ]
                     )
+
             -- The sign of the quotient is the sign of neither operand on its
             -- own, and Ceiling and Floor are the two that notice. Four
             -- combinations, so that a divisor's sign cannot be quietly
@@ -258,6 +263,7 @@ decimalsSuite =
                         , div "7" "-8"
                         ]
                     )
+
             -- SPLITTING A TOTAL
             --
             -- Each of these is checked twice: the parts, and that they add
@@ -365,6 +371,7 @@ decimalsSuite =
                         , splitBy 2 [ "1", "2" ] "0.005"
                         ]
                     )
+
             -- The shares are only exact if the division under them is. This
             -- total is past 2^53, where a Float would put the point in the
             -- wrong place and the parts would stop adding up.
@@ -378,6 +385,7 @@ decimalsSuite =
                         , total = splitBySum 2 [ "1", "2" ] "123456789012345678901234567890.00"
                         }
                     )
+
             -- ROUNDING
             , Test.test "Up and Down ignore how close it was" <| \_ ->
                 Task.succeed
@@ -404,6 +412,7 @@ decimalsSuite =
                         ]
                         [ roundRow HalfUp, roundRow HalfDown, roundRow HalfEven ]
                     )
+
             -- The example that makes the case for the whole module: as a
             -- Float, 2.675 is really 2.67499999999999982..., so rounding it
             -- gives 2.67 and everyone blames the rounding.
@@ -430,6 +439,7 @@ decimalsSuite =
                         , Maybe.map (text << BigDecimal.roundTo -3 HalfUp) (dec "499")
                         ]
                     )
+
             -- READING
             , Test.test "the shapes a person writes" <| \_ ->
                 Task.succeed
@@ -443,6 +453,7 @@ decimalsSuite =
                         , decimalOf ".5"
                         ]
                     )
+
             -- The sign on the mantissa is the one BigInt reads, and a plus
             -- there means the same as no sign at all -- but only one of it,
             -- and only up against the digits.
@@ -467,6 +478,7 @@ decimalsSuite =
                         , decimalOf "1e1_0"
                         ]
                     )
+
             -- The whole text is scanned before it is split at the point and
             -- the e, so an underscore beside either cannot slip between two
             -- digits when the pieces are joined back up.
@@ -502,6 +514,7 @@ decimalsSuite =
                     (Expect.equal (Just "123456789012345678901234567890.0987654321")
                         (decimalOf "123456789012345678901234567890.0987654321")
                     )
+
             -- WRITING
             , Test.test "toString writes it out in full, with no exponent" <| \_ ->
                 Task.succeed
@@ -542,6 +555,7 @@ decimalsSuite =
                         , placesUsing 2 HalfEven "0.125"
                         ]
                     )
+
             -- The plain one is this one with HalfEven, so the two agree
             -- wherever the mode does and only there.
             , Test.test "and the plain one is it with half-even" <| \_ ->
@@ -553,6 +567,7 @@ decimalsSuite =
                         , sameEitherWay 2 HalfUp "2.345"
                         ]
                     )
+
             -- Python writes this one "-0.00", because its zero carries a sign.
             -- Ours does not: normalization leaves one zero and it is positive,
             -- which is the price of `==` meaning numeric equality.
@@ -563,6 +578,7 @@ decimalsSuite =
                         , Maybe.map (text << BigDecimal.roundTo 2 HalfEven) (dec "-0.001")
                         ]
                     )
+
             -- THE OTHER NUMERIC TYPES
             , Test.test "fromFloat gives the double, not the number that was typed" <| \_ ->
                 Task.succeed
@@ -628,6 +644,7 @@ decimalsSuite =
                             |> Maybe.map (text << BigDecimal.fromBigInt)
                         )
                     )
+
             -- COMPARING AND MOVING
             , Test.test "max and min stand in for the Basics pair" <| \_ ->
                 Task.succeed
@@ -637,6 +654,7 @@ decimalsSuite =
                         , Maybe.map2 BigDecimal.min (dec "-1.5") (dec "1.5") |> Maybe.map text
                         ]
                     )
+
             -- THE EXTREMES
             --
             -- Written as properties rather than as literals, because the
@@ -725,6 +743,7 @@ decimalsSuite =
                         , decimalOf " 1"
                         ]
                     )
+
             -- A comma is a thousand in one country and a decimal point in
             -- another, and the text cannot say which. The doc comment gives
             -- the recipe for a caller who knows; here it is, run once.
@@ -737,6 +756,7 @@ decimalsSuite =
                         , decimalOf (german "1.234,56")
                         ]
                     )
+
             -- Every divisor above is a whole number. These are not, or have
             -- their zeroes folded into the scale, so the terminating test
             -- and the result's scale both have a divisor scale to account for.
@@ -840,6 +860,7 @@ decimalsSuite =
             , Test.test "a hundred-thousand-place exponent writes every zero" <| \_ ->
                 Task.succeed
                     (Expect.equal (Just 100002) (Maybe.map String.count (decimalOf "1e-100000")))
+
             -- The bounded reader counts the digits toString would write,
             -- from the text alone, so the exponent cannot turn thirteen
             -- characters into ten billion digits.

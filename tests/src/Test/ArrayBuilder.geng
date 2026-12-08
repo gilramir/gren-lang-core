@@ -71,6 +71,7 @@ suites =
                         |> Array.map .i
                         |> Expect.equalArrays [ 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47 ]
                 ]
+
             -- These were tests of D903's older builders, which read what they held
             -- (geng-lang m4-puritty.md D903). A builder is used once now, and a
             -- program that reads one after writing it is refused (m4-own.md
@@ -372,6 +373,7 @@ suites =
                 Array.foldl (\val builder -> Builder.pushLast val builder) (Builder.empty 0) array
                     |> Builder.toArray
                     |> Expect.equalArrays array
+
             -- Upstream's three "Cannot detect mutation" tests write one builder
             -- twice. A builder is used once (m4-own.md §OW27), so each write is of
             -- a copy, and each test is that the copies are written apart.
@@ -410,6 +412,7 @@ suites =
                 Expect.all
                     [ \{} -> Expect.equalArrays [] (Builder.toArray empty), \{} -> Expect.equalArrays [ "first" ] firstArray, \{} -> Expect.equalArrays [ "first", "second" ] secondArray ]
                     {}
+
             -- Upstream's "Cannot detect mutation with equality" compared two
             -- builders with `==`. A `Builder` is the transient and has no `Eq`
             -- (m1b-arr-prim.md D240), so that comparison no longer compiles.

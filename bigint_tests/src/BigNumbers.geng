@@ -61,6 +61,7 @@ bigNumbersSuite =
                     (Expect.equal "1267650600228229401496703205376"
                         (BigInt.toString (BigInt.fromInt 2 |> BigInt.powBy 100))
                     )
+
             -- Multi-limb division: the one operation whose trial quotient can
             -- be wrong and whose correction step is the only thing that fixes
             -- it. 2^128 over 3^40 needs several corrections along the way.
@@ -88,6 +89,7 @@ bigNumbersSuite =
                             (part .quotient (divide (BigInt.mul (factorial 30) (raise 7 33)) (raise 7 33)))
                         )
                     )
+
             -- A remainder must always be smaller than the divisor. Getting the
             -- trial quotient one too low leaves a remainder that is not, and
             -- nothing else in the suite would notice.
@@ -127,6 +129,7 @@ bigNumbersSuite =
                     (Expect.equal 1.8446744073709552e19
                         (BigInt.toFloat (BigInt.one |> BigInt.shiftLeftBy 64 |> BigInt.subBy BigInt.one))
                     )
+
             -- The round trip is lossy in one direction only, and the README
             -- says so. Above 2^53 a Float has no bit left for the one, so
             -- these two distinct values become the same Float while their
@@ -151,6 +154,7 @@ bigNumbersSuite =
                 Task.succeed (Expect.equal "0" (BigInt.toString (BigInt.zero |> BigInt.powBy -3)))
             , Test.test "anything to the zeroth is one" <| \_ ->
                 Task.succeed (Expect.equal "1" (BigInt.toString (factorial 30 |> BigInt.powBy 0)))
+
             -- Algorithm D with signs. The magnitudes are the ones above; what
             -- changes is that flooring has to step the quotient one further
             -- and hand back a modulus with the divisor's sign.

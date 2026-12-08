@@ -40,6 +40,7 @@ intTests =
         , pure "-whole int" <| \{} -> testInt True "-4"
         , pure "whole float" <| \{} -> testInt True "4.0"
         , pure "-whole float" <| \{} -> testInt True "-4.0"
+
         -- Upstream's large ints are 1801439850948, inside a double's exact
         -- range. `int` holds to `Int`'s 32 bits (m1b-json.md D214), so the
         -- largest are its ends and upstream's value is refused.

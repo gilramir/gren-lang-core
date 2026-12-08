@@ -141,6 +141,7 @@ suites =
                         (Ok 0)
                         (toIntResult "4.2" |> Result.onError (\_ -> Ok 0))
                 ]
+
             -- From `harness/coverage.py`'s survey (geng-lang m1b-test.md §TS9.2).
             , group "hasValue"
                 [ pure "Ok with the value" <| \{} -> Expect.equal True (Result.hasValue 42 (toIntResult "42")), pure "Ok with another value" <| \{} -> Expect.equal False (Result.hasValue 41 (toIntResult "42")), pure "Err" <| \{} -> Expect.equal False (Result.hasValue 42 (toIntResult "x")) ]

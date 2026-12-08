@@ -41,6 +41,7 @@ bitsSuite =
                         , text (BigInt.xor (num 12) (num 10))
                         ]
                     )
+
             -- The interesting third. A negative number is an infinite run of
             -- ones with its magnitude at the bottom, so ANDing one with a
             -- positive can only clear bits, and ORing two negatives cannot
@@ -104,6 +105,7 @@ bitsSuite =
                     (Expect.equal "1"
                         (text (BigInt.one |> BigInt.shiftLeftBy 80 |> BigInt.shiftRightBy 80))
                     )
+
             -- Arithmetic, not logical: the sign survives and the result
             -- floors. -1 shifted right is still -1, however far you shift it,
             -- which is the thing people are surprised by and machines agree
@@ -142,6 +144,7 @@ bitsSuite =
                         , BigInt.popCount (hex "deadbeef")
                         ]
                     )
+
             -- The widths. This is what "arbitrary precision, but I work in
             -- uint64" means in practice.
             , Test.test "minus one as a uint64" <| \_ ->
