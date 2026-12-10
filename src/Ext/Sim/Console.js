@@ -7,12 +7,12 @@ function write(text, succeed, fail) {
   _GengSim.output("stdout", text);
   return _GengSim.at(0, function () {
     succeed({});
-  });
+  }, "Console.write " + JSON.stringify(text.length > 40 ? text.slice(0, 40) + "..." : text) + " completes");
 }
 
 function writeErr(text, succeed, fail) {
   _GengSim.output("stderr", text);
   return _GengSim.at(0, function () {
     succeed({});
-  });
+  }, "Console.writeErr " + JSON.stringify(text.length > 40 ? text.slice(0, 40) + "..." : text) + " completes");
 }

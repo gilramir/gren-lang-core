@@ -11,7 +11,7 @@
 function sleep(time, succeed, fail) {
   return _GengSim.timer(time, function () {
     succeed();
-  });
+  }, "Process.sleep " + time + " ms ends");
 }
 
 function work(build, succeed, fail) {

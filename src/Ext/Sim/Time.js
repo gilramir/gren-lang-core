@@ -26,9 +26,9 @@ function every(interval, ticks, build, succeed, fail) {
   var tick = function () {
     if (handle.stopped) return;
     if (ticks.emit(build(BigInt(_GengSim.start + _GengSim.now()))) === "closed") return;
-    handle.cancel = _GengSim.timer(interval, tick);
+    handle.cancel = _GengSim.timer(interval, tick, "Time.every " + interval + " ms ticks");
   };
-  handle.cancel = _GengSim.timer(interval, tick);
+  handle.cancel = _GengSim.timer(interval, tick, "Time.every " + interval + " ms ticks");
   succeed(handle);
 }
 
