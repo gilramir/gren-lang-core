@@ -5,31 +5,6 @@ module Process exposing (Id, spawn, sleep, kill, work)
 
 @docs Id, spawn, sleep, kill, work
 
-
-## Future Plans
-
-Right now, this library is pretty sparse. For example, there is no public API
-for processes to communicate with each other. This is a really important
-ability, but it is also something that is extraordinarily easy to get wrong!
-
-I think the trend will be towards an Erlang style of concurrency, where every
-process has an “event queue” that anyone can send messages to. I currently
-think the API will be extended to be more like this:
-
-    type Id exit msg
-
-    spawn : Task exit a -> Task x (Id exit Never)
-
-    kill : Id exit msg -> Task x {}
-
-    send : Id exit msg -> msg -> Task x {}
-
-A process `Id` will have two type variables to make sure all communication is
-valid. The `exit` type describes the messages that are produced if the process
-fails because of user code. So if processes are linked and trapping errors,
-they will need to handle this. The `msg` type just describes what kind of
-messages this process can be sent by strangers.
-
 -}
 
 import Basics exposing (Float, Int64, Never)
