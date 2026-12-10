@@ -800,7 +800,7 @@ type Generator a =
 {-| So you need _reproducible_ randomness for some reason.
 
 This `step` function lets you use a `Generator` without a task. It is a
-normal Gren function. Same input, same output! So to get a 3D point you could
+normal Geng function. Same input, same output! So to get a 3D point you could
 say:
 
     import Random

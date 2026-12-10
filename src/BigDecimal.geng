@@ -71,7 +71,7 @@ zeroes, so `==` is numeric equality.
     --> True
 
 This is the opposite of `java.math.BigDecimal`, where the two are equal by
-`compareTo` but distinct by `equals`. We differ because Gren's `==` is
+`compareTo` but distinct by `equals`. We differ because Geng's `==` is
 structural and cannot be overridden. A type whose `==` disagrees with its
 `compare` is a trap in the language's most-used operator, and no amount of
 documentation removes it.
@@ -1231,7 +1231,7 @@ point, an `e` with nothing after it, a trailing unit:
     BigDecimal.fromString "3 apples" --> Nothing
 
 The point is always `.` and there is no grouping separator but `_`, as in a
-Gren literal. A comma is not a digit, so `1,234.56` and `1.234,56` are both
+Geng literal. A comma is not a digit, so `1,234.56` and `1.234,56` are both
 `Nothing`. That is deliberate: `1,234` is a thousand in one country and a bit
 over one in another, and no parser can tell from the text alone. Normalize a
 localized string before it gets here, where the locale is known:

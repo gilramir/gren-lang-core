@@ -14,7 +14,7 @@ module Maybe exposing
     , withDefaultLazy
     )
 
-{-| This library fills a bunch of important niches in Gren. A `Maybe` can help
+{-| This library fills a bunch of important niches in Geng. A `Maybe` can help
 you with optional arguments, error handling, and records with optional fields.
 
 @docs Maybe

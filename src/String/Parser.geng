@@ -141,7 +141,7 @@ got stuck. This data is useful for producing helpful error messages.
 **Note:** If you feel limited by this type (i.e. having to represent custom
 problems as strings) I highly recommend switching to `Parser.Advanced`. It
 lets you define your own `Problem` type. It can also track "payload" which
-can improve error messages a ton! This is how the Gren compiler produces
+can improve error messages a ton! This is how the Geng compiler produces
 relatively nice parse errors!
 -}
 type Problem
@@ -329,7 +329,7 @@ That means we will want to define our parser in terms of itself:
             |> skip (token ")")
         ]
 
-**Notice that `boolean` uses `boolean` in its definition!** In Gren, you can
+**Notice that `boolean` uses `boolean` in its definition!** In Geng, you can
 only define a value in terms of itself if it is behind a function call. So
 `lazy` helps us define these self-referential parsers. (`andThen` can be used
 for this as well!)
@@ -768,7 +768,7 @@ getChompedString =
 
 
 {-| This works just like [getChompedString](#getChompedString) but gives
-a bit more flexibility. For example, maybe you want to parse Gren doc comments
+a bit more flexibility. For example, maybe you want to parse Geng doc comments
 and get (1) the full comment and (2) all of the names listed in the docs.
 
 You could implement `mapChompedString` like this:
@@ -904,7 +904,7 @@ chompUntilEndOr =
 `row=1` and `col=1`. As you chomp characters, the `col` increments. When you
 run into a `\n` character, the `row` increments and `col` goes back to `1`.
 
-In the Gren compiler, the start and end position of every expression is tracked
+In the Geng compiler, the start and end position of every expression is tracked
 like this:
 
     type alias Located a =
@@ -925,7 +925,7 @@ information to underline the exact problem!
 
 **Note:** Tabs count as one character, so if you are parsing something like
 Python, I recommend sorting that out *after* parsing. So if I wanted the `^^^^`
-underline like in Gren, I would find the `row` in the source code and do
+underline like in Geng, I would find the `row` in the source code and do
 something like this:
 
     makeUnderline : String -> Int -> Int -> String
@@ -1021,7 +1021,7 @@ getSource =
 -- VARIABLES
 
 
-{-| Create a parser for variables. If we wanted to parse type variables in Gren,
+{-| Create a parser for variables. If we wanted to parse type variables in Geng,
 we could try something like this:
 
     import Char

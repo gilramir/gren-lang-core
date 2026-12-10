@@ -5,7 +5,7 @@ module Json.Encode exposing
     , object, dict
     )
 
-{-| Functions for turning Gren values into Json values.
+{-| Functions for turning Geng values into Json values.
 
 
 ## Costs
