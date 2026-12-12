@@ -5,7 +5,7 @@ module Int16 exposing
     , toFloat
     )
 
-{-| The bounds and the conversions of an 16-bit signed integer.
+{-| The bounds and the conversions of a 16-bit signed integer.
 
 The **type** is [Basics.Int16](Basics#Int16), so `+`, `//`, `modBy` and
 `Bitwise.shiftLeftBy` all work on one with no import, and wrap at its width. A literal is given the type by an annotation:

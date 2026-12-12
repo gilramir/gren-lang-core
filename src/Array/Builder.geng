@@ -9,7 +9,7 @@ module Array.Builder exposing
     , slice, copy, toArray
     )
 
-{-| The functions in this module allows you to build an `Array` more efficiently.
+{-| The functions in this module allow you to build an `Array` more efficiently.
 Unless you have a performance problem, it's recommended to stick with the functions
 in the `Array` module.
 

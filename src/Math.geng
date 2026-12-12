@@ -7,7 +7,7 @@ module Math exposing
     , toBits, fromBits
     )
 
-{-| Functions for doing math
+{-| Functions for doing math.
 
 ## Costs
 
